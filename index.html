@@ -22,10 +22,10 @@
     .nav { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:100; width:min(1040px,calc(100% - 32px)); display:flex; align-items:center; justify-content:space-between; padding:10px 12px 10px 22px; border-radius:999px; background:var(--card); border:1px solid var(--line); }
     .logo { font-weight:800; letter-spacing:-.03em; }
     .logo span { color:var(--accent); }
-    .nav-links { display:flex; align-items:center; gap:18px; }
+    .nav-links { display:flex; align-items:center; gap:12px; }
     .nav-links > a:not(.keep) { color:var(--sub); font-size:.9rem; }
     .theme-btn { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--text); cursor:pointer; font-size:1rem; }
-    .new-link { background:var(--accent); color:#fff !important; padding:8px 16px; border-radius:999px; font-weight:700; font-size:.86rem; }
+    .new-link { background:var(--accent); color:#fff !important; padding:8px 14px; border-radius:999px; font-weight:700; font-size:.84rem; white-space:nowrap; }
 
     #app { position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:120px 24px 40px; min-height:80vh; }
     #app > * { animation:rise .7s var(--ease) both; }
@@ -74,6 +74,13 @@
     .marquee-track { display:flex; gap:44px; width:max-content; animation:scroll 46s linear infinite; }
     .marquee-track span { font-size:clamp(1.2rem,3vw,2rem); font-weight:700; color:var(--sub); white-space:nowrap; }
     @keyframes scroll { to { transform:translateX(-50%); } }
+
+    .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+    .tool-card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; display:flex; flex-direction:column; gap:6px; }
+    .tool-card:hover { border-color:var(--accent); }
+    .tool-card .ic { font-size:1.9rem; }
+    .tool-card b { font-size:1.05rem; }
+    .tool-card span.d { color:var(--sub); font-size:.86rem; }
 
     .session-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
     .session-card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:30px; min-height:220px; display:flex; flex-direction:column; gap:8px; }
@@ -156,7 +163,11 @@
     @media (max-width:900px) { .session-grid { grid-template-columns:1fr; } .bar-row { grid-template-columns:130px 1fr 44px; } }
     @media (max-width:640px) {
       #app { padding:110px 18px 40px; }
+      .nav { padding:8px 10px 8px 16px; }
+      .nav-links { gap:6px; }
       .nav-links > a:not(.keep) { display:none; }
+      .new-link { padding:8px 11px; }
+      .new-link .lb { display:none; }
       .grid2 { grid-template-columns:1fr; }
       .bar-row { grid-template-columns:96px 1fr 40px; gap:10px; }
       .box { padding:22px; }
@@ -183,8 +194,11 @@
       <a href="#/session/1">1교시</a>
       <a href="#/session/2">2교시</a>
       <a href="#/session/3">3교시</a>
-      <a href="xray.html" class="new-link keep">🔬 시뮬레이션</a>
-      <a href="#/new" class="new-link keep">+ 새 글</a>
+      <a href="xray.html" class="new-link keep" title="시뮬레이션">🔬<span class="lb"> 시뮬</span></a>
+      <a href="lab.html" class="new-link keep" title="원리 실험실">🧪<span class="lb"> 실험</span></a>
+      <a href="study.html" class="new-link keep" title="공부 기록">📅<span class="lb"> 기록</span></a>
+      <a href="exam.html" class="new-link keep" title="모의고사">📝<span class="lb"> 모의</span></a>
+      <a href="#/new" class="new-link keep" title="새 글">+<span class="lb"> 새 글</span></a>
       <button class="theme-btn keep" id="themeBtn" aria-label="테마 전환">☾</button>
     </div>
   </nav>
@@ -271,6 +285,14 @@
       { name: '발표', desc: '발표 대본과 슬라이드 자료' },
       { name: '기출', desc: '기출·예상 문제와 풀이' },
       { name: '기타', desc: '위에 해당하지 않는 자료' }
+    ];
+
+    // ===== 도구 모음 (홈 화면에 카드로 표시) =====
+    const TOOLS = [
+      { href: 'study.html', ic: '📅', name: '공부 기록', d: '공부 달력, 오답노트, 복습(간격 반복)' },
+      { href: 'exam.html', ic: '📝', name: '모의고사', d: '문제은행, 시간제 시험, 과락·합격 예측' },
+      { href: 'xray.html', ic: '🔬', name: '시뮬레이션', d: 'X선, CT, MRI, 반감기, 방어, 초음파' },
+      { href: 'lab.html', ic: '🧪', name: '원리 실험실', d: 'CT 재구성, MRI k-space, 광자, 초음파 파동, PET' }
     ];
 
     // ===== 기본 게시물 (비어 있음) =====
@@ -506,6 +528,9 @@
           </section>
           <div class="marquee"><div class="marquee-track">${marquee}</div></div>
 
+          <h2 class="section-h">공부 도구</h2>
+          <div class="tools-grid">${TOOLS.map((t) => `<a class="tool-card" href="${t.href}"><span class="ic">${t.ic}</span><b>${esc(t.name)}</b><span class="d">${esc(t.d)}</span></a>`).join('')}</div>
+
           <h2 class="section-h">교시로 찾기</h2>
           <div class="session-grid">${EXAM.map(sessionCard).join('')}</div>
 
@@ -521,7 +546,7 @@
                 <button class="btn btn-ghost btn-sm" data-tm="reset">초기화</button>
                 <button class="btn btn-ghost btn-sm" data-tm="skip">건너뛰기</button>
               </div>
-              <p class="meta" style="margin-top:10px">25분 집중 + 5분 휴식 · 탭을 열어 둔 채로 사용하세요</p>
+              <p class="meta" style="margin-top:10px">25분 집중 + 5분 휴식 · 탭을 열어 둔 채로 사용하세요 · 기록은 📅 공부 기록에서 달력으로 봐요</p>
             </div>
           </div>
 
