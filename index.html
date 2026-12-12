@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>강동림 자료실</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #111114;
+      --sub: #6b6b73;
+      --line: rgba(0, 0, 0, 0.08);
+      --accent: #0a84ff;
+      --accent-2: #bf5af2;
+      --accent-3: #ff375f;
+      --done: #30d158;
+      --danger: #ff453a;
+      --radius: 24px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.dark {
+      --bg: #050507;
+      --card: #111116;
+      --text: #f5f5f7;
+      --sub: #8e8e96;
+      --line: rgba(255, 255, 255, 0.1);
+      --accent: #4da3ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.5s var(--ease), color 0.5s var(--ease);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+    .muted { color: var(--sub); font-size: 0.9rem; }
+    .meta { color: var(--sub); font-size: 0.82rem; }
+
+    .cursor-glow {
+      position: fixed; top: 0; left: 0;
+      width: 420px; height: 420px; margin: -210px 0 0 -210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(10, 132, 255, 0.18), transparent 65%);
+      pointer-events: none; z-index: 0;
+      transition: transform 0.25s ease-out;
+      filter: blur(10px);
+    }
+
+    /* 상단 네비 */
+    .nav {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 100; width: min(1040px, calc(100% - 32px));
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px 10px 22px; border-radius: 999px;
+      background: color-mix(in srgb, var(--card) 72%, transparent);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid var(--line);
+    }
+    .logo { font-weight: 800; letter-spacing: -0.03em; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links > a:not(.keep) { color: var(--sub); font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links > a:not(.keep):hover { color: var(--text); }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--line); background: transparent;
+      color: var(--text); cursor: pointer; font-size: 1rem;
+    }
+    .new-link {
+      background: var(--accent); color: #fff !important;
+      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.86rem;
+    }
+
+    #app {
+      position: relative; z-index: 1;
+      max-width: 1180px; margin: 0 auto;
+      padding: 120px 24px 40px; min-height: 80vh;
+    }
+    #app > * { animation: rise 0.7s var(--ease) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+    /* 공통 요소 */
+    .crumbs { display: flex; flex-wrap: wrap; gap: 8px; color: var(--sub); font-size: 0.86rem; margin-bottom: 22px; }
+    .crumbs a:hover { color: var(--text); }
+    .page-title { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; margin-bottom: 12px; }
+    .grad {
+      background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 55%, var(--accent-3) 95%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { color: var(--sub); font-size: 1.04rem; max-width: 620px; margin-bottom: 34px; }
+    .section-h { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin: 56px 0 18px; }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .box.info { display: flex; gap: 14px; align-items: flex-start; margin: 18px 0 24px; }
+    .box.info p { color: var(--sub); }
+    .box.empty { text-align: center; color: var(--sub); padding: 48px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag-cat {
+      font-size: 0.76rem; font-weight: 700; color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    }
+    .tag-sess {
+      font-size: 0.76rem; font-weight: 700; color: var(--accent-2);
+      background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+      padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    }
+    .tag-sub {
+      font-size: 0.76rem; color: var(--sub);
+      border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .btn { border: none; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s, opacity 0.2s; text-decoration: none; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid rgba(255, 69, 58, 0.4); }
+    .btn-done { background: var(--done); color: #fff; border: 1px solid var(--done); }
+    .btn-sm { padding: 8px 14px; font-size: 0.84rem; }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 26px; }
+
+    .search {
+      width: 320px; max-width: 100%; padding: 13px 18px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font-size: 0.95rem; outline: none; transition: box-shadow 0.25s;
+    }
+    .search:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+    .bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .bar.lg { height: 10px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.8s var(--ease); }
+
+    .orb {
+      width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0;
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.85rem;
+      box-shadow: inset 0 -5px 12px rgba(0,0,0,0.18), inset 0 5px 10px rgba(255,255,255,0.25);
+    }
+    .orb.xl { width: 72px; height: 72px; border-radius: 22px; font-size: 1.1rem; }
+
+    /* 히어로 */
+    .hero { padding: 40px 0 60px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--sub);
+      border: 1px solid var(--line); padding: 7px 14px; border-radius: 999px; margin-bottom: 26px;
+    }
+    .kicker i {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--done);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--done) 25%, transparent);
+    }
+    .hero h1 { font-size: clamp(3.2rem, 10vw, 8rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 32px; margin-top: 36px; }
+    .hero-sub { color: var(--sub); font-size: 1.08rem; max-width: 460px; margin-bottom: 18px; }
+    .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 22px; min-width: 120px; }
+    .stat strong { display: block; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--sub); font-size: 0.85rem; }
+
+    .marquee {
+      overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      padding: 20px 0; margin: 60px -24px 0;
+    }
+    .marquee-track { display: flex; gap: 44px; width: max-content; animation: scroll 46s linear infinite; }
+    .marquee-track span { font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.03em; color: var(--sub); white-space: nowrap; }
+    .marquee-track span:nth-child(3n) { color: var(--text); }
+    @keyframes scroll { to { transform: translateX(-50%); } }
+
+    /* 교시 카드 */
+    .session-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .session-card {
+      position: relative; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 30px; min-height: 220px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.4s var(--ease), border-color 0.3s;
+    }
+    .session-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+    .sess-no { font-size: 0.82rem; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+    .session-card h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; }
+    .session-card .meta { margin-top: auto; }
+    .arrow { position: absolute; top: 28px; right: 28px; font-size: 1.3rem; color: var(--sub); }
+
+    /* 분류 기준 */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .cat-box { display: flex; flex-direction: column; gap: 10px; padding: 22px; }
+    .cat-box p { color: var(--sub); font-size: 0.92rem; flex: 1; }
+
+    /* 탭 */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; padding: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; }
+    .tab {
+      padding: 9px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; color: var(--sub);
+      transition: all 0.25s var(--ease); white-space: nowrap;
+    }
+    .tab small { margin-left: 6px; opacity: 0.6; font-weight: 600; }
+    .tab.active { background: var(--text); color: var(--bg); }
+
+    /* 과목 */
+    .subject-hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+    .subject-hero .grow { flex: 1; min-width: 220px; }
+    .subject-hero .page-title { margin-bottom: 10px; }
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .s-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px;
+      display: flex; flex-direction: column; gap: 12px;
+      transition: transform 0.4s var(--ease), border-color 0.3s;
+    }
+    .s-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .s-top { display: flex; justify-content: space-between; align-items: center; }
+    .s-card b { font-size: 1.02rem; letter-spacing: -0.02em; }
+    .s-card .meta { margin-top: 2px; }
+
+    /* 바 그래프 */
+    .bar-row {
+      display: grid; grid-template-columns: 180px 1fr 52px; align-items: center; gap: 18px;
+      padding: 11px 6px; border-radius: 12px; transition: background 0.2s;
+    }
+    .bar-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+    .bar-row .name { font-weight: 600; font-size: 0.95rem; }
+    .bar-row .q { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .q-bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .q-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+    /* 게시물 목록 */
+    .post-list { display: flex; flex-direction: column; gap: 10px; }
+    .post-row {
+      display: flex; align-items: center; gap: 18px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px 22px; cursor: pointer;
+      transition: transform 0.35s var(--ease), border-color 0.3s;
+    }
+    .post-row:hover { transform: translateX(4px); border-color: var(--accent); }
+    .post-main { flex: 1; min-width: 0; }
+    .post-main h4 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; margin: 9px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .post-main p { color: var(--sub); font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .post-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+    .done-btn {
+      border: 1px solid var(--line); background: transparent; color: var(--text);
+      padding: 7px 13px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .done-btn.on { background: var(--done); border-color: var(--done); color: #fff; }
+
+    /* 게시물 보기 */
+    .post-head { margin-bottom: 26px; }
+    .post-head .tags { margin-bottom: 16px; }
+    .body-text { white-space: pre-wrap; line-height: 1.85; font-size: 1.02rem; }
+    .section-sub { font-size: 1.1rem; font-weight: 800; margin: 40px 0 14px; }
+    .file { border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+    .file-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .file-row small { display: block; color: var(--sub); }
+    .preview-img { max-width: 100%; border-radius: 12px; margin-top: 14px; }
+    .preview-pdf { width: 100%; height: 520px; border: none; border-radius: 12px; margin-top: 14px; }
+
+    /* 글쓰기 */
+    .form { display: flex; flex-direction: column; gap: 16px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--sub); font-weight: 600; }
+    .field input, .field select, .field textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      border-radius: 14px; padding: 13px 15px; font-size: 0.96rem; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+    .field textarea { resize: vertical; line-height: 1.7; }
+    .hint { font-size: 0.8rem; color: var(--sub); font-weight: 500; }
+    .dropzone {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      border: 2px dashed var(--line); border-radius: 18px; padding: 30px;
+      text-align: center; cursor: pointer; color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+    .dropzone small { color: var(--sub); }
+    .file-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .file-list .file-row { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 140px);
+      background: var(--text); color: var(--bg); padding: 12px 22px; border-radius: 999px;
+      font-weight: 700; font-size: 0.9rem; z-index: 200; transition: transform 0.45s var(--ease);
+    }
+    .toast.show { transform: translate(-50%, 0); }
+
+    footer {
+      position: relative; z-index: 1; text-align: center; color: var(--sub); font-size: 0.85rem;
+      padding: 40px 24px 60px; border-top: 1px solid var(--line); margin: 0 24px;
+    }
+
+    @media (max-width: 900px) {
+      .session-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 130px 1fr 44px; }
+    }
+    @media (max-width: 640px) {
+      #app { padding: 110px 18px 40px; }
+      .nav-links > a:not(.keep) { display: none; }
+      .grid2 { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 96px 1fr 36px; gap: 10px; }
+      .box { padding: 22px; }
+      .post-row { flex-direction: column; align-items: flex-start; }
+      .post-side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+      .search { width: 100%; }
+      .marquee { margin: 48px -18px 0; }
+      .arrow { display: none; }
+      .preview-pdf { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-glow" id="glow"></div>
+
+  <nav class="nav">
+    <a href="#/" class="logo">강동림<span>.</span></a>
+    <div class="nav-links">
+      <a href="#/session/1">1교시</a>
+      <a href="#/session/2">2교시</a>
+      <a href="#/session/3">3교시</a>
+      <a href="#/new" class="new-link keep">+ 새 글</a>
+      <button class="theme-btn keep" id="themeBtn" aria-label="테마 전환">☾</button>
+    </div>
+  </nav>
+
+  <main id="app"></main>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>체크 상태와 게시물은 이 브라우저에만 저장됩니다 · 강동림 자료실</footer>
+
+  <script>
+    // =========================================================
+    // DATA 1. 국가고시 시험과목 (사진 기준)
+    //    3교시 과목명은 사진이 흐려서 확인이 필요해요.
+    // =========================================================
+    const EXAM = [
+      {
+        key: '1', label: '1교시', title: '방사선 이론', total: 110,
+        subjects: [
+          { name: '의료관계법규', q: 20 },
+          { name: '방사선물리', q: 9 },
+          { name: '전기전자개론', q: 9 },
+          { name: '의료영상정보', q: 10 },
+          { name: '방사선계측', q: 9 },
+          { name: '방사선장치(기기)', q: 9 },
+          { name: '방사선생물', q: 9 },
+          { name: '방사선관리', q: 9 },
+          { name: '인체해부', q: 10 },
+          { name: '인체생리', q: 7 },
+          { name: '공중보건', q: 9 }
+        ]
+      },
+      {
+        key: '2', label: '2교시', title: '방사선 영상 응용', total: 90,
+        subjects: [
+          { name: '방사선영상', q: 20 },
+          { name: '투시조영검사', q: 6 },
+          { name: '혈관촬영술', q: 6 },
+          { name: '초음파기술', q: 10 },
+          { name: 'CT', q: 9 },
+          { name: 'MRI', q: 9 },
+          { name: '핵의학기술', q: 15 },
+          { name: '방사선치료', q: 15 }
+        ]
+      },
+      {
+        key: '3', label: '3교시', title: '방사선 응용 심화', total: 50,
+        subjects: [
+          { name: '영상진단기술', q: 8 },
+          { name: '투시조영', q: 5 },
+          { name: '혈관조영', q: 5 },
+          { name: 'CT', q: 5 },
+          { name: 'MRI', q: 5 },
+          { name: '초음파', q: 5 },
+          { name: '핵의학', q: 7 },
+          { name: '방사선치료', q: 7 },
+          { name: '품질관리', q: 3 }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // DATA 2. 과목 목록
+    //    match: 국가고시 과목명과 연결 → 교시와 문제 수가 자동 표시
+    // =========================================================
+    const SUBJECTS = [
+      { id: 'ct',      name: 'CT 검사학',        initial: 'CT', match: ['CT'] },
+      { id: 'mri',     name: 'MRI',              initial: 'MR', match: ['MRI'] },
+      { id: 'us',      name: '초음파영상학',      initial: 'US', match: ['초음파기술', '초음파'] },
+      { id: 'nm',      name: '핵의학',            initial: 'NM', match: ['핵의학기술', '핵의학'] },
+      { id: 'rb',      name: '방사선생물학',      initial: 'RB', match: ['방사선생물'] },
+      { id: 'physio',  name: '인체 생리·해부',    initial: 'PH', match: ['인체생리', '인체해부'] },
+      { id: 'law',     name: '의료관계법규',      initial: 'LA', match: ['의료관계법규'] },
+      { id: 'physics', name: '방사선물리',        initial: 'PS', match: ['방사선물리'] },
+      { id: 'elec',    name: '전기전자개론',      initial: 'EE', match: ['전기전자개론'] },
+      { id: 'info',    name: '의료영상정보',      initial: 'IN', match: ['의료영상정보'] },
+      { id: 'meas',    name: '방사선계측',        initial: 'MS', match: ['방사선계측'] },
+      { id: 'device',  name: '방사선장치(기기)',  initial: 'DV', match: ['방사선장치(기기)'] },
+      { id: 'mgmt',    name: '방사선관리',        initial: 'MG', match: ['방사선관리'] },
+      { id: 'health',  name: '공중보건',          initial: 'HE', match: ['공중보건'] },
+      { id: 'imaging', name: '방사선영상',        initial: 'IM', match: ['방사선영상'] },
+      { id: 'fluoro',  name: '투시조영',          initial: 'FL', match: ['투시조영검사', '투시조영'] },
+      { id: 'angio',   name: '혈관조영',          initial: 'AN', match: ['혈관촬영술', '혈관조영'] },
+      { id: 'therapy', name: '방사선치료',        initial: 'RT', match: ['방사선치료'] },
+      { id: 'diag',    name: '영상진단기술',      initial: 'DG', match: ['영상진단기술'] },
+      { id: 'qa',      name: '품질관리',          initial: 'QA', match: ['품질관리'] }
+    ];
+    const PALETTE = [
+      'linear-gradient(135deg, #64d2ff, #0a84ff)',
+      'linear-gradient(135deg, #bf5af2, #5e5ce6)',
+      'linear-gradient(135deg, #30d158, #00a86b)',
+      'linear-gradient(135deg, #ffd60a, #ff9f0a)',
+      'linear-gradient(135deg, #ff9f0a, #ff375f)',
+      'linear-gradient(135deg, #ff375f, #ff6482)',
+      'linear-gradient(135deg, #5e5ce6, #0a84ff)',
+      'linear-gradient(135deg, #34c759, #30b0c7)',
+      'linear-gradient(135deg, #af52de, #ff2d55)',
+      'linear-gradient(135deg, #ffcc00, #ff9500)'
+    ];
+    SUBJECTS.forEach((s, i) => { s.color = PALETTE[i % PALETTE.length]; });
+
+    // =========================================================
+    // DATA 3. 카테고리 (게시물을 올릴 때 고르는 자료 성격)
+    // =========================================================
+    const CATEGORIES = [
+      { name: '시험범위', desc: '시험에 나오는 범위를 한눈에 정리한 자료' },
+      { name: '요약',     desc: '암기용 핵심 요약과 시험 포인트' },
+      { name: '리포트',   desc: '수업 과제·제출용 보고서' },
+      { name: '이미지',   desc: '영상·그림 모음 (영상 문제 대비)' },
+      { name: '발표',     desc: '발표 대본과 슬라이드 자료' },
+      { name: '기출',     desc: '기출·예상 문제와 풀이' },
+      { name: '기타',     desc: '위에 해당하지 않는 자료' }
+    ];
+
+    // =========================================================
+    // DATA 4. 처음 들어 있는 게시물 (파일은 나중에 글 수정에서 첨부)
+    // =========================================================
+    const SEED = [
+      { subjectId: 'ct', category: '시험범위', title: 'CT 10·11·12장 시험범위 정리',
+        body: '10장 특수 CT검사, 11장, 12장 강의 내용을 이미지 포함 인쇄용 PDF로 정리. 10장은 그림 포함, 11·12장은 원본에 그림이 없어 텍스트 중심.' },
+      { subjectId: 'ct', category: '리포트', title: 'CT 8장 기본 CT검사·부위별 요점정리',
+        body: '기본 CT검사와 프로토콜, 두경부 CT, 검사준비, 환자응대, 뇌졸중, Orbit·Facial·Temporal bone 등 부위별 요점과 해부학 영상 포함. 한글/워드 인쇄본 제출.' },
+      { subjectId: 'ct', category: '리포트', title: 'CT 9장 3차원 영상기법',
+        body: 'SSD, MIP, MinIP, VRT, Virtual Endoscopy, MPR, CPR의 특징과 영상 첨부. A4 6장 이상, 17일(화)까지 제출.' },
+      { subjectId: 'ct', category: '리포트', title: 'CT 10장 특수 CT검사',
+        body: 'Brain stereotactic CT, 방사선 치료계획용 CT, CT 유도하 조직생검, Cisternography, Fat CT, Virtual endoscopy, CT perfusion, Cardiac CT의 목적과 특성.' },
+      { subjectId: 'mri', category: '시험범위', title: 'MRI 기말 서술형 답안 정리',
+        body: '서술형 5문제: fMRI 원리, 뇌경색 확산강조영상(DWI), 관류 MRI 원리와 변수, MRS 종류, 조영제 작용기전. 외우기 쉽게 간단히 정리. 객관식은 장치 3문제, 허상 2문제.' },
+      { subjectId: 'mri', category: '리포트', title: 'MRI 기본 원리와 영상화 기법',
+        body: '이완과 영상 대조도, 영상화 및 푸리에 변환, 펄스 시퀀스, MR 유속현상과 MRA, 부록 공식 정리.' },
+      { subjectId: 'us', category: '시험범위', title: '초음파영상학 기말 범위',
+        body: '이론 10문제 + 영상 10문제, 누적 범위. 초음파 물리, 전립선 TRUS(자세·해부·BPH·암), 자궁내막 주기, 골반강, 유방, 산과 CRL, 심장 창·단면, 상복부, 난소, 태아 도플러, 어깨 근골격계.' },
+      { subjectId: 'nm', category: '이미지', title: '핵의학Ⅱ 임상 핵심 이미지 12장',
+        body: '신장, DMSA, 고환, 골스캔, 골수, 림프, 동맥, 정맥 영상. 각 영상의 설명, 사용 약품, 촬영 이유, 특징 3가지 정리. 기말은 영상 문제 위주.' },
+      { subjectId: 'rb', category: '발표', title: '직접작용 vs 간접작용 발표',
+        body: '전리방사선의 직접작용과 간접작용 비교. 10분 분량 15슬라이드 대본, 국가고시 문제 포함, 슬라이드별 사진 삽입 위치 안내.' },
+      { subjectId: 'physio', category: '리포트', title: '3 호흡생리 보고서',
+        body: '호흡운동, 가스교환, 호흡조절 중심. 생리학 강의자료 3_호흡생리.pdf 기반.' },
+      { subjectId: 'physio', category: '리포트', title: '5 림프계 보고서',
+        body: '림프관, 림프기관(가슴샘·지라·편도), 부위별 림프계통. 생리학 강의자료 5_림프계.pdf 기반.' }
+    ];
+
+    // =========================================================
+    // 동작 코드 (수정할 필요 없음)
+    // =========================================================
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const app = $('app');
+      const enc = encodeURIComponent;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const fmtSize = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+      const fmtDate = (t) => new Date(t).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      const SUB = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
+      const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.name, c]));
+      const subjectForName = (name) => SUBJECTS.find((s) => s.match.includes(name));
+
+      const sessionsOf = (s) => EXAM.flatMap((sess) =>
+        sess.subjects
+          .filter((x) => s.match.includes(x.name))
+          .map((x) => ({ key: sess.key, label: sess.label, q: x.q }))
+      );
+
+      const sessionSubjects = (key) => {
+        const sess = EXAM.find((x) => x.key === key);
+        if (!sess) return [];
+        const map = new Map();
+        sess.subjects.forEach((x) => {
+          const s = subjectForName(x.name);
+          if (!s) return;
+          if (!map.has(s.id)) map.set(s.id, { subject: s, q: 0 });
+          map.get(s.id).q += x.q;
+        });
+        return [...map.values()];
+      };
+
+      // ---------- IndexedDB ----------
+      let db;
+      const openDB = () => new Promise((res, rej) => {
+        const r = indexedDB.open('rad-study-lab', 1);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          d.createObjectStore('posts', { keyPath: 'id' });
+          d.createObjectStore('files', { keyPath: 'id' }).createIndex('postId', 'postId');
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      const reqP = (r) => new Promise((res, rej) => {
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      const txn = (names, mode = 'readonly') => db.transaction(names, mode);
+      const dbAllPosts = () => reqP(txn('posts').objectStore('posts').getAll());
+      const dbPutPost = (p) => reqP(txn('posts', 'readwrite').objectStore('posts').put(p));
+      const dbGetFiles = (postId) => reqP(txn('files').objectStore('files').index('postId').getAll(postId));
+      const dbPutFile = (f) => reqP(txn('files', 'readwrite').objectStore('files').put(f));
+      const dbDelFile = (id) => reqP(txn('files', 'readwrite').objectStore('files').delete(id));
+
+      async function dbDeletePost(id) {
+        const keys = await reqP(txn('files').objectStore('files').index('postId').getAllKeys(id));
+        await new Promise((res, rej) => {
+          const t = txn(['posts', 'files'], 'readwrite');
+          t.objectStore('posts').delete(id);
+          keys.forEach((k) => t.objectStore('files').delete(k));
+          t.oncomplete = res;
+          t.onerror = () => rej(t.error);
+        });
+      }
+
+      async function seedIfNeeded() {
+        if (localStorage.getItem('rad-seed-v1')) return;
+        const now = Date.now();
+        const t = txn('posts', 'readwrite');
+        SEED.forEach((s, i) => t.objectStore('posts').put({
+          id: uid(), ...s, done: false, fileCount: 0, createdAt: now - i * 1000
+        }));
+        await new Promise((res) => (t.oncomplete = res));
+        localStorage.setItem('rad-seed-v1', '1');
+      }
+
+      // ---------- 상태 ----------
+      let posts = [];
+      let viewUrls = [];
+      let token = 0;
+      let ed = { post: null, existing: [], removed: new Set(), pending: [], sid: '', cat: '' };
+
+      const revokeUrls = () => { viewUrls.forEach((u) => URL.revokeObjectURL(u)); viewUrls = []; };
+      const loadPosts = async () => {
+        posts = (await dbAllPosts()).sort((a, b) => b.createdAt - a.createdAt);
+      };
+      const progressFor = (id) => {
+        const ps = posts.filter((p) => p.subjectId === id);
+        const done = ps.filter((p) => p.done).length;
+        return { total: ps.length, done, pct: ps.length ? Math.round((done / ps.length) * 100) : 0 };
+      };
+
+      let toastTimer;
+      function toast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      // ---------- 라우터 ----------
+      // #/            홈
+      // #/session/1   교시
+      // #/subject/ct  과목 (#/subject/ct/시험범위 처럼 카테고리 포함 가능)
+      // #/post/ID     게시물
+      // #/new/ct      새 글 (과목 미리 선택)
+      // #/edit/ID     게시물 수정
+      // #/search/단어 검색
+      function parseRoute() {
+        const raw = location.hash.replace(/^#\/?/, '');
+        const parts = raw.split('/').map((p) => {
+          try { return decodeURIComponent(p); } catch (e) { return p; }
+        });
+        return { name: parts[0] || 'home', a: parts[1] || '', b: parts[2] || '' };
+      }
+
+      // ---------- 공통 조각 ----------
+      function subjectCard(s, q) {
+        const pr = progressFor(s.id);
+        return `
+          <a class="s-card" href="#/subject/${s.id}">
+            <div class="s-top">
+              <div class="orb" style="background:${s.color}">${esc(s.initial)}</div>
+              ${q != null ? `<span class="tag-sess">${q}문제</span>` : ''}
+            </div>
+            <b>${esc(s.name)}</b>
+            <div class="bar"><div class="bar-fill" style="width:${pr.pct}%"></div></div>
+            <span class="meta">게시물 ${pr.total} · 완료 ${pr.done}</span>
+          </a>`;
+      }
+
+      function postRow(p, showSub = false) {
+        const s = SUB[p.subjectId];
+        return `
+          <div class="post-row" data-post="${p.id}">
+            <div class="post-main">
+              <div class="tags">
+                <span class="tag-cat">${esc(p.category)}</span>
+                ${showSub && s ? `<span class="tag-sub">${esc(s.name)}</span>` : ''}
+              </div>
+              <h4>${esc(p.title)}</h4>
+              <p>${esc(p.body)}</p>
+            </div>
+            <div class="post-side">
+              <span class="meta">첨부 ${p.fileCount || 0} · ${fmtDate(p.createdAt)}</span>
+              <button class="done-btn ${p.done ? 'on' : ''}" data-done="${p.id}">${p.done ? '✓ 완료' : '완료 표시'}</button>
+            </div>
+          </div>`;
+      }
+
+      const emptyBox = (msg, href, label) => `
+        <div class="box empty">
+          <p>${msg}</p>
+          <a class="btn btn-primary btn-sm" href="${href}">${label}</a>
+        </div>`;
+
+      function sessionCard(sess) {
+        const ids = new Set(sessionSubjects(sess.key).map((x) => x.subject.id));
+        const count = posts.filter((p) => ids.has(p.subjectId)).length;
+        return `
+          <a class="session-card" href="#/session/${sess.key}">
+            <span class="sess-no">${sess.label}</span>
+            <h3>${esc(sess.title)}</h3>
+            <p class="meta">총 ${sess.total}문제 · 과목 ${ids.size}개 · 게시물 ${count}개</p>
+            <span class="arrow">→</span>
+          </a>`;
+      }
+
+      function catBox(c) {
+        const n = posts.filter((p) => p.category === c.name).length;
+        return `
+          <div class="box cat-box">
+            <span class="tag-cat">${esc(c.name)}</span>
+            <p>${esc(c.desc)}</p>
+            <span class="meta">게시물 ${n}개</span>
+          </div>`;
+      }
+
+      // ---------- 화면: 홈 ----------
+      function viewHome() {
+        const total = EXAM.reduce((n, s) => n + s.total, 0);
+        const doneCount = posts.filter((p) => p.done).length;
+        const allPct = posts.length ? Math.round((doneCount / posts.length) * 100) : 0;
+        const names = SUBJECTS.map((s) => s.name);
+        const marquee = [...names, ...names].map((n) => `<span>${esc(n)}</span>`).join('');
+
+        return `
+          <section class="hero">
+            <div class="kicker"><i></i>방사선사 국가고시 대비 자료실</div>
+            <h1>강동림<br><span class="grad">자료실.</span></h1>
+            <div class="hero-row">
+              <div>
+                <p class="hero-sub">교시 → 과목 → 카테고리 순서로 자료를 찾으세요. 과목과 게시물마다 별도 페이지가 있어서 필요한 자료를 바로 열 수 있어요.</p>
+                <input id="heroQ" class="search" placeholder="제목, 내용, 과목 검색 후 Enter">
+              </div>
+              <div class="hero-stats">
+                <div class="stat"><strong>${total}</strong><span>총 문제</span></div>
+                <div class="stat"><strong>${posts.length}</strong><span>게시물</span></div>
+                <div class="stat"><strong>${allPct}%</strong><span>공부 완료</span></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="marquee"><div class="marquee-track">${marquee}</div></div>
+
+          <h2 class="section-h">교시로 찾기</h2>
+          <div class="session-grid">${EXAM.map(sessionCard).join('')}</div>
+
+          <h2 class="section-h">분류 기준</h2>
+          <p class="lead">교시 아래에 과목이 있고, 과목 안에서 카테고리로 자료를 나눠요. 카테고리는 글을 올릴 때 고릅니다.</p>
+          <div class="cat-grid">${CATEGORIES.map(catBox).join('')}</div>
+
+          <h2 class="section-h">최근 게시물</h2>
+          <div class="post-list">
+            ${posts.slice(0, 6).map((p) => postRow(p, true)).join('') ||
+              emptyBox('아직 게시물이 없어요.', '#/new', '첫 글 올리기')}
+          </div>`;
+      }
+
+      // ---------- 화면: 교시 ----------
+      function viewSession(key) {
+        const sess = EXAM.find((x) => x.key === key);
+        if (!sess) return viewNotFound();
+        const maxQ = Math.max(...sess.subjects.map((x) => x.q));
+        const subs = sessionSubjects(key);
+
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <span>${sess.label}</span></div>
+          <h1 class="page-title">${sess.label}<br><span class="grad">${esc(sess.title)}</span></h1>
+          <p class="lead">총 ${sess.total}문제 · 과목 ${subs.length}개. 막대는 이 교시 안에서의 문제 비중이에요. 과목을 누르면 자료 페이지로 이동합니다.</p>
+
+          <div class="tabs">
+            ${EXAM.map((x) => `
+              <a class="tab ${x.key === key ? 'active' : ''}" href="#/session/${x.key}">
+                ${x.label}<small>${x.total}문제</small>
+              </a>`).join('')}
+          </div>
+
+          <div class="box">
+            ${sess.subjects.map((x) => {
+              const s = subjectForName(x.name);
+              const href = s ? `#/subject/${s.id}` : '#/';
+              return `
+                <a class="bar-row" href="${href}">
+                  <span class="name">${esc(x.name)}</span>
+                  <div class="q-bar"><div class="q-fill" style="width:${(x.q / maxQ) * 100}%"></div></div>
+                  <span class="q">${x.q}</span>
+                </a>`;
+            }).join('')}
+          </div>
+
+          <h2 class="section-h">과목별 자료실</h2>
+          <div class="sub-grid">${subs.map(({ subject, q }) => subjectCard(subject, q)).join('')}</div>`;
+      }
+
+      // ---------- 화면: 과목 ----------
+      function viewSubject(id, catName) {
+        const s = SUB[id];
+        if (!s) return viewNotFound();
+        const cat = CAT[catName] ? catName : '';
+        const all = posts.filter((p) => p.subjectId === id);
+        const list = all.filter((p) => !cat || p.category === cat);
+        const pr = progressFor(id);
+        const sess = sessionsOf(s);
+
+        const tabs = [
+          `<a class="tab ${!cat ? 'active' : ''}" href="#/subject/${id}">전체<small>${all.length}</small></a>`,
+          ...CATEGORIES.map((c) => {
+            const n = all.filter((p) => p.category === c.name).length;
+            return `<a class="tab ${cat === c.name ? 'active' : ''}" href="#/subject/${id}/${enc(c.name)}">${esc(c.name)}<small>${n}</small></a>`;
+          })
+        ].join('');
+
+        const crumbSess = sess.length
+          ? sess.map((x) => `<a href="#/session/${x.key}">${x.label}</a>`).join(' · ')
+          : '<span>기타</span>';
+
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / ${crumbSess} / <span>${esc(s.name)}</span></div>
+
+          <div class="subject-hero">
+            <div class="orb xl" style="background:${s.color}">${esc(s.initial)}</div>
+            <div class="grow">
+              <h1 class="page-title">${esc(s.name)}</h1>
+              <div class="tags">${sess.map((x) => `<span class="tag-sess">${x.label} · ${x.q}문제</span>`).join('')}</div>
+            </div>
+            <a class="btn btn-primary" href="#/new/${id}">+ 글 올리기</a>
+          </div>
+
+          <div class="bar lg"><div class="bar-fill" style="width:${pr.pct}%"></div></div>
+          <p class="meta" style="margin:10px 0 24px">${pr.total}개 게시물 중 ${pr.done}개 완료 (${pr.pct}%)</p>
+
+          <div class="tabs">${tabs}</div>
+
+          ${cat ? `
+            <div class="box info">
+              <span class="tag-cat">${esc(cat)}</span>
+              <p>${esc(CAT[cat].desc)}</p>
+            </div>` : ''}
+
+          <div class="post-list">
+            ${list.length
+              ? list.map((p) => postRow(p)).join('')
+              : emptyBox(cat ? `${esc(cat)} 자료가 아직 없어요.` : '아직 게시물이 없어요.', `#/new/${id}`, '글 올리기')}
+          </div>`;
+      }
+
+      // ---------- 화면: 게시물 ----------
+      async function viewPost(id) {
+        const p = posts.find((x) => x.id === id);
+        if (!p) return viewNotFound();
+        const s = SUB[p.subjectId];
+        const files = await dbGetFiles(id);
+        const sess = s ? sessionsOf(s) : [];
+
+        const filesHtml = files.length ? files.map((f) => {
+          const url = URL.createObjectURL(f.blob);
+          viewUrls.push(url);
+          let preview = '';
+          if (f.type.startsWith('image/')) preview = `<img class="preview-img" src="${url}" alt="">`;
+          else if (f.type === 'application/pdf') preview = `<iframe class="preview-pdf" src="${url}"></iframe>`;
+          return `
+            <div class="file">
+              <div class="file-row">
+                <div><b>${esc(f.name)}</b><small>${fmtSize(f.size)}</small></div>
+                <a class="btn btn-ghost btn-sm" href="${url}" download="${esc(f.name)}">다운로드</a>
+              </div>
+              ${preview}
+            </div>`;
+        }).join('') : '<p class="muted">첨부된 파일이 없어요. 수정에서 파일을 올려보세요.</p>';
+
+        return `
+          <div class="crumbs">
+            <a href="#/">홈</a> /
+            ${s ? `${sess.map((x) => `<a href="#/session/${x.key}">${x.label}</a>`).join(' · ')} / <a href="#/subject/${s.id}">${esc(s.name)}</a>` : '<span>미분류</span>'}
+            / <span>${esc(p.title)}</span>
+          </div>
+
+          <div class="post-head">
+            <div class="tags">
+              <span class="tag-cat">${esc(p.category)}</span>
+              ${s ? `<span class="tag-sub">${esc(s.name)}</span>` : ''}
+            </div>
+            <h1 class="page-title">${esc(p.title)}</h1>
+            <p class="meta">${fmtDate(p.createdAt)} · 첨부 ${files.length}개</p>
+          </div>
+
+          <div class="box">
+            <div class="body-text">${p.body ? esc(p.body) : '<span class="muted">내용이 없어요.</span>'}</div>
+          </div>
+
+          <h3 class="section-sub">첨부 파일</h3>
+          ${filesHtml}
+
+          <div class="actions">
+            <button class="btn ${p.done ? 'btn-done' : 'btn-ghost'}" data-done="${p.id}">${p.done ? '✓ 공부 완료' : '공부 완료로 표시'}</button>
+            <a class="btn btn-ghost" href="#/edit/${p.id}">수정</a>
+            <button class="btn btn-danger" data-delete="${p.id}">삭제</button>
+          </div>`;
+      }
+
+      // ---------- 화면: 새 글 / 수정 ----------
+      async function viewNew(subjectId, editId) {
+        const post = editId ? posts.find((p) => p.id === editId) || null : null;
+        ed = {
+          post,
+          existing: post ? await dbGetFiles(post.id) : [],
+          removed: new Set(),
+          pending: [],
+          sid: post?.subjectId || subjectId || SUBJECTS[0].id,
+          cat: post?.category || '리포트'
+        };
+        const s = SUB[ed.sid] || SUBJECTS[0];
+        const back = post ? `#/post/${post.id}` : `#/subject/${ed.sid}`;
+
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <a href="${back}">${esc(s.name)}</a> / <span>${post ? '수정' : '새 글'}</span></div>
+          <h1 class="page-title">${post ? '게시물 수정' : '새 게시물 올리기'}</h1>
+          <p class="lead">과목과 카테고리를 고르면 자동으로 분류돼요. 파일은 끌어다 놓기만 하면 첨부됩니다.</p>
+
+          <div class="box form">
+            <div class="grid2">
+              <label class="field"><span>과목</span>
+                <select id="fSubject">${SUBJECTS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>
+              </label>
+              <label class="field"><span>카테고리</span>
+                <select id="fCategory">${CATEGORIES.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>
+                <span class="hint" id="catHint"></span>
+              </label>
+            </div>
+            <label class="field"><span>제목</span>
+              <input id="fTitle" type="text" value="${esc(post?.title || '')}" placeholder="예: CT 9장 3차원 영상기법">
+            </label>
+            <label class="field"><span>내용</span>
+              <textarea id="fBody" rows="7" placeholder="요약, 시험 포인트, 메모">${esc(post?.body || '')}</textarea>
+            </label>
+            <div class="field">
+              <span>첨부 파일</span>
+              <label class="dropzone" id="dropzone">
+                <input type="file" id="fFile" multiple hidden>
+                <b>파일을 끌어다 놓거나 클릭해서 선택</b>
+                <small>PDF, 이미지, 한글, 워드 등 모든 형식</small>
+              </label>
+              <div id="fileList" class="file-list"></div>
+            </div>
+            <div class="actions">
+              <a class="btn btn-ghost" href="${back}">취소</a>
+              <button class="btn btn-primary" id="saveBtn">저장</button>
+            </div>
+          </div>`;
+      }
+
+      function bindEditor() {
+        $('fSubject').value = ed.sid;
+        $('fCategory').value = ed.cat;
+
+        const hint = () => { $('catHint').textContent = CAT[$('fCategory').value]?.desc || ''; };
+        $('fCategory').addEventListener('change', hint);
+        hint();
+
+        $('fFile').addEventListener('change', (e) => {
+          addEdFiles(e.target.files);
+          e.target.value = '';
+        });
+
+        const dz = $('dropzone');
+        ['dragenter', 'dragover'].forEach((t) => dz.addEventListener(t, (e) => {
+          e.preventDefault();
+          dz.classList.add('over');
+        }));
+        ['dragleave', 'drop'].forEach((t) => dz.addEventListener(t, (e) => {
+          e.preventDefault();
+          dz.classList.remove('over');
+        }));
+        dz.addEventListener('drop', (e) => addEdFiles(e.dataTransfer.files));
+
+        $('saveBtn').addEventListener('click', savePost);
+        renderEdFiles();
+      }
+
+      function renderEdFiles() {
+        const list = $('fileList');
+        const rows = [];
+        ed.existing
+          .filter((f) => !ed.removed.has(f.id))
+          .forEach((f) => rows.push({ name: f.name, size: f.size, tag: '저장됨', rm: () => ed.removed.add(f.id) }));
+        ed.pending.forEach((f, i) => rows.push({ name: f.name, size: f.size, tag: '새 파일', rm: () => ed.pending.splice(i, 1) }));
+
+        list.innerHTML = rows.length ? '' : '<p class="muted">첨부된 파일이 없어요.</p>';
+        rows.forEach((r) => {
+          const row = document.createElement('div');
+          row.className = 'file-row';
+          row.innerHTML = `
+            <div><b>${esc(r.name)}</b><small>${fmtSize(r.size)} · ${r.tag}</small></div>
+            <button type="button" class="btn btn-ghost btn-sm">삭제</button>`;
+          row.querySelector('button').addEventListener('click', () => {
+            r.rm();
+            renderEdFiles();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function addEdFiles(files) {
+        ed.pending.push(...Array.from(files));
+        renderEdFiles();
+      }
+
+      async function savePost() {
+        const title = $('fTitle').value.trim();
+        if (!title) { toast('제목을 입력해 주세요'); return; }
+
+        const post = ed.post
+          ? { ...ed.post }
+          : { id: uid(), createdAt: Date.now(), done: false };
+
+        Object.assign(post, {
+          subjectId: $('fSubject').value,
+          category: $('fCategory').value,
+          title,
+          body: $('fBody').value.trim()
+        });
+
+        for (const id of ed.removed) await dbDelFile(id);
+        for (const f of ed.pending) {
+          await dbPutFile({ id: uid(), postId: post.id, name: f.name, type: f.type, size: f.size, blob: f });
+        }
+        post.fileCount = ed.existing.length - ed.removed.size + ed.pending.length;
+
+        await dbPutPost(post);
+        toast(ed.post ? '수정했어요' : '게시물을 올렸어요');
+        location.hash = `#/post/${post.id}`;
+      }
+
+      // ---------- 화면: 검색 / 404 ----------
+      function viewSearch(q) {
+        const term = q.trim().toLowerCase();
+        const list = posts.filter((p) => {
+          const s = SUB[p.subjectId];
+          return `${p.title} ${p.body} ${p.category} ${s ? s.name : ''}`.toLowerCase().includes(term);
+        });
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <span>검색</span></div>
+          <h1 class="page-title">“${esc(q)}” 검색 결과</h1>
+          <p class="lead">${list.length}개 게시물을 찾았어요.</p>
+          <div class="post-list">
+            ${list.length ? list.map((p) => postRow(p, true)).join('') : emptyBox('검색 결과가 없어요.', '#/', '홈으로')}
+          </div>`;
+      }
+
+      function viewNotFound() {
+        return `
+          <div class="box empty">
+            <p>페이지를 찾을 수 없어요.</p>
+            <a class="btn btn-ghost btn-sm" href="#/">홈으로</a>
+          </div>`;
+      }
+
+      // ---------- 렌더 ----------
+      async function render() {
+        const t = ++token;
+        revokeUrls();
+        await loadPosts();
+        const r = parseRoute();
+
+        let html;
+        switch (r.name) {
+          case 'session': html = viewSession(r.a); break;
+          case 'subject': html = viewSubject(r.a, r.b); break;
+          case 'post':    html = await viewPost(r.a); break;
+          case 'new':     html = await viewNew(r.a, null); break;
+          case 'edit':    html = await viewNew(null, r.a); break;
+          case 'search':  html = viewSearch(r.a); break;
+          case 'home':    html = viewHome(); break;
+          default:        html = viewNotFound();
+        }
+        if (t !== token) return;
+
+        app.innerHTML = html;
+        if ($('saveBtn')) bindEditor();
+        if ($('heroQ')) {
+          $('heroQ').addEventListener('keydown', (e) => {
+            const v = e.target.value.trim();
+            if (e.key === 'Enter' && v) location.hash = `#/search/${enc(v)}`;
+          });
+        }
+      }
+
+      // 카드·버튼 클릭 처리 (화면이 바뀌어도 동작)
+      app.addEventListener('click', async (e) => {
+        const doneBtn = e.target.closest('[data-done]');
+        if (doneBtn) {
+          const p = posts.find((x) => x.id === doneBtn.dataset.done);
+          if (p) {
+            p.done = !p.done;
+            await dbPutPost(p);
+            await render();
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete]');
+        if (delBtn) {
+          const p = posts.find((x) => x.id === delBtn.dataset.delete);
+          if (!p || !confirm('이 게시물과 첨부 파일을 모두 삭제할까요?')) return;
+          await dbDeletePost(p.id);
+          toast('삭제했어요');
+          location.hash = `#/subject/${p.subjectId}`;
+          return;
+        }
+
+        const row = e.target.closest('[data-post]');
+        if (row) location.hash = `#/post/${row.dataset.post}`;
+      });
+
+      window.addEventListener('hashchange', () => {
+        window.scrollTo({ top: 0 });
+        render();
+      });
+
+      // ---------- 테마 ----------
+      function applyTheme(mode) {
+        const dark = mode === 'dark';
+        document.body.classList.toggle('dark', dark);
+        $('themeBtn').textContent = dark ? '☀' : '☾';
+      }
+      applyTheme(
+        localStorage.getItem('rad-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      );
+      $('themeBtn').addEventListener('click', () => {
+        const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+        localStorage.setItem('rad-theme', next);
+        applyTheme(next);
+      });
+
+      // ---------- 마우스 빛 ----------
+      document.addEventListener('pointermove', (e) => {
+        $('glow').style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      });
+
+      // ---------- 시작 ----------
+      (async () => {
+        db = await openDB();
+        await seedIfNeeded();
+        if (!location.hash) history.replaceState(null, '', '#/');
+        await render();
+      })();
+    })();
+  </script>
+</body>
+</html>
