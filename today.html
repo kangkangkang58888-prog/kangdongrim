@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>오늘 | 강동림 자료실</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#08080b;color:#f5f5f7;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;max-width:560px;margin:0 auto;padding:20px 18px 50px;line-height:1.6}
+a{color:inherit;text-decoration:none}
+h1{font-size:1.8rem;margin:10px 0 2px;letter-spacing:-.03em}
+.sub{color:#999;margin-bottom:14px}
+.box{background:#15151b;border:1px solid #26262e;border-radius:18px;padding:16px;margin:12px 0}
+.warn{border-color:#8a6d1f;background:#2a2410}
+.muted{color:#999;font-size:.85rem}
+button,.btn{font:inherit;cursor:pointer;padding:9px 16px;border-radius:99px;border:1px solid #333;background:transparent;color:#ddd;font-size:.88rem;display:inline-block}
+.pri{background:#4da3ff;border-color:#4da3ff;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.todo{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #26262e}
+.todo:first-of-type{border-top:0}
+.todo .ic{font-size:1.5rem;width:34px;text-align:center}
+.todo b{display:block}
+.todo.ok{opacity:.45}
+.bar{height:8px;border-radius:99px;background:#26262e;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:#4da3ff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid a{background:#15151b;border:1px solid #26262e;border-radius:16px;padding:14px;text-align:center}
+.big{font-size:1.4rem;font-weight:800}
+</style>
+</head>
+<body>
+<h1 id="hi">오늘</h1>
+<p class="sub" id="date"></p>
+<div id="alerts"></div>
+<div class="box"><b>오늘 할 일</b><div id="todos"></div></div>
+<div class="box" id="goalBox"></div>
+<div class="box" id="ddayBox"></div>
+<div class="grid">
+  <a href="index.html">📚 자료실</a><a href="study.html">📅 공부 기록</a>
+  <a href="exam.html">📝 모의고사</a><a href="lab.html">🧪 원리 실험실</a>
+  <a href="xray.html">🔬 시뮬레이션</a><a href="study.html#rev">🧠 복습</a>
+</div>
+<div class="box">
+  <b>자동 백업</b>
+  <p class="muted" id="bkInfo"></p>
+  <div class="row">
+    <button class="pri" id="bkNow">지금 백업</button>
+    <button id="bkFolder">백업 폴더 정하기 (PC Chrome)</button>
+    <button id="bkRestore">복원</button>
+    <input type="file" id="bkFile" accept=".json" hidden>
+  </div>
+  <p class="muted" style="margin-top:8px">자료실의 게시물·첨부 파일은 자료실 맨 아래 "백업 받기"가 따로 담당해요.</p>
+</div>
+
+<script>
+const $=(id)=>document.getElementById(id);
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const pad=(n)=>String(n).padStart(2,'0');
+const dkey=(d)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5, WEEK=7*DAY;
+
+/* ---------- 데이터 읽기 ---------- */
+function todaySec(){const k=dkey(new Date());return Math.max(jget('rad-study',{})[k]||0,jget('rad-study-keep',{})[k]||0)}
+function dueCount(){return jget('rad-notes',[]).filter((n)=>!n.due||n.due<=Date.now()).length}
+function weakSubjects(){
+  const score={};
+  jget('rad-notes',[]).forEach((n)=>{score[n.sub]=(score[n.sub]||0)+1});
+  const ex=jget('rad-exams',[]).slice(-3);
+  const by={};
+  ex.forEach((e)=>{for(const s in e.by){by[s]=by[s]||[0,0];by[s][0]+=e.by[s][0];by[s][1]+=e.by[s][1]}});
+  for(const s in by){const p=by[s][1]?by[s][0]/by[s][1]:1;if(p<.6)score[s]=(score[s]||0)+Math.round((.6-p)*20)}
+  return Object.entries(score).sort((a,b)=>b[1]-a[1]).slice(0,3).map((x)=>x[0]);
+}
+function daysSinceExam(){
+  const ex=jget('rad-exams',[]);
+  return ex.length?Math.floor((Date.now()-ex[ex.length-1].at)/DAY):null;
+}
+const fmt=(s)=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}시간 ${m}분`:`${m}분`};
+
+/* ---------- 오늘 화면 ---------- */
+function draw(){
+  const now=new Date(),h=now.getHours();
+  $('hi').textContent=h<6?'늦은 밤이에요':h<12?'좋은 아침이에요':h<18?'오늘도 힘내요':'수고 많았어요';
+  $('date').textContent=now.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
+  const goal=(jget('rad-goal',3))*3600,done=todaySec(),left=Math.max(0,goal-done);
+  const due=dueCount(),weak=weakSubjects(),ds=daysSinceExam(),bank=jget('rad-bank',[]).filter((b)=>b.ans>0).length;
+  const T=[];
+  T.push({ic:'🧠',t:due?`복습 카드 ${due}장`:'복습 카드 모두 끝',d:due?'가장 먼저 처리하면 기억이 오래 가요':'오답노트에 넣으면 여기에 나와요',ok:!due,href:'study.html#rev'});
+  T.push({ic:'⏱',t:left?`공부 ${fmt(left)} 더`:'오늘 목표 달성',d:`지금까지 ${fmt(done)} / 목표 ${fmt(goal)}`,ok:!left,href:'index.html'});
+  if(weak.length)T.push({ic:'🎯',t:`약점 과목: ${weak.join(', ')}`,d:`남은 시간의 절반은 ${weak[0]}에 쓰세요`,ok:false,href:'index.html'});
+  if(bank>=10)T.push({ic:'📝',t:ds===null?'첫 모의고사 보기':ds>=7?`모의고사 볼 때예요 (${ds}일 전이 마지막)`:'모의고사 최근에 봤어요',d:`문제은행 ${bank}문제`,ok:ds!==null&&ds<7,href:'exam.html#exam'});
+  else T.push({ic:'🏦',t:'문제은행 채우기',d:`지금 ${bank}문제 · 10문제 넘으면 모의고사를 추천해요`,ok:false,href:'exam.html#bank'});
+  $('todos').innerHTML=T.map((x)=>`<a class="todo ${x.ok?'ok':''}" href="${x.href}"><span class="ic">${x.ic}</span><span><b>${esc(x.t)}</b><span class="muted">${esc(x.d)}</span></span></a>`).join('');
+  $('goalBox').innerHTML=`<b>오늘 공부</b><p class="big">${fmt(done)}</p><div class="bar"><i style="width:${Math.min(100,done/goal*100)}%"></i></div>`;
+  const dd=localStorage.getItem('rad-dday');
+  if(dd){
+    const n=new Date();n.setHours(0,0,0,0);
+    const diff=Math.round((new Date(dd+'T00:00:00')-n)/DAY);
+    const per=diff>0?Math.ceil(jget('rad-notes',[]).length/Math.max(1,diff)):0;
+    $('ddayBox').innerHTML=`<b>시험까지</b><p class="big">${diff>0?'D-'+diff:diff===0?'D-DAY':'D+'+(-diff)}</p><p class="muted">${diff>0?`오답 카드가 ${jget('rad-notes',[]).length}장이면 하루 약 ${per}장씩 보면 돼요.`:''}</p>`;
+  }else $('ddayBox').innerHTML='<b>시험까지</b><p class="muted">시험 날짜는 자료실 첫 화면의 "시험 날짜 설정" 버튼에서 넣으세요. 공고가 나온 뒤에 넣으면 돼요.</p>';
+}
+
+/* ---------- 백업 ---------- */
+function snapshot(){
+  const ls={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rad-')&&k!=='rad-lastbackup')ls[k]=localStorage.getItem(k)}
+  return {app:'kangdongrim',v:1,at:Date.now(),ls};
+}
+const fname=()=>`강동림-자동백업-${dkey(new Date())}.json`;
+function download(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=fname();a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  localStorage.setItem('rad-lastbackup',String(Date.now()));
+}
+/* 폴더 핸들 보관 */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('rad-auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function kvGet(k){const d=await idb();return new Promise((res)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
+async function kvSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function writeFolder(h){
+  const f=await h.getFileHandle(fname(),{create:true}),w=await f.createWritable();
+  await w.write(JSON.stringify(snapshot()));await w.close();
+  localStorage.setItem('rad-lastbackup',String(Date.now()));
+}
+async function tryFolder(ask){
+  try{
+    const h=await kvGet('dir');if(!h)return false;
+    let p=await h.queryPermission({mode:'readwrite'});
+    if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
+    if(p!=='granted')return false;
+    await writeFolder(h);return true;
+  }catch(e){return false}
+}
+function bkInfo(){
+  const t=+localStorage.getItem('rad-lastbackup')||0;
+  $('bkInfo').textContent=t?`마지막 백업: ${new Date(t).toLocaleString('ko-KR')}`:'아직 백업한 적이 없어요.';
+  const old=!t||Date.now()-t>WEEK;
+  $('alerts').innerHTML=old?'<div class="box warn"><b>백업할 때가 됐어요</b><p class="muted">일주일 넘게 백업하지 않았어요. 아래 "지금 백업"을 누르세요.</p></div>':'';
+}
+$('bkNow').onclick=async()=>{if(!(await tryFolder(true)))download();bkInfo()};
+$('bkFolder').onclick=async()=>{
+  if(!window.showDirectoryPicker){alert('이 브라우저는 폴더 저장을 지원하지 않아요. "지금 백업"으로 파일을 내려받으세요. (PC Chrome/Edge에서만 돼요)');return}
+  try{const h=await showDirectoryPicker({mode:'readwrite'});await kvSet('dir',h);await writeFolder(h);alert('정했어요! 이제 이 페이지를 열 때마다 자동 저장을 시도해요.');bkInfo()}catch(e){}
+};
+$('bkRestore').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async(e)=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=='kangdongrim'||!d.ls)throw 0;
+    if(!confirm('현재 공부 기록을 백업 내용으로 바꿀까요?'))return;
+    for(const k in d.ls)localStorage.setItem(k,d.ls[k]);
+    draw();bkInfo();alert('복원했어요');
+  }catch(err){alert('올바른 백업 파일이 아니에요')}
+};
+
+/* ---------- 시작 ---------- */
+(async()=>{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  draw();bkInfo();
+  const t=+localStorage.getItem('rad-lastbackup')||0;
+  if(!t||Date.now()-t>WEEK){if(await tryFolder(false))bkInfo()}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+})();
+</script>
+</body>
+</html>
