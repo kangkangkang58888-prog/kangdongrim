@@ -3,131 +3,360 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>X선 시뮬레이터</title>
+<title>시뮬레이션 모음 | 강동림 자료실</title>
 <style>
-  body { background:#08080b; color:#f5f5f7; font-family:-apple-system,'Malgun Gothic',sans-serif; max-width:620px; margin:0 auto; padding:20px; line-height:1.6; }
-  canvas { width:100%; border-radius:16px; background:#000; }
-  a { color:#4da3ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#08080b; color:#f5f5f7; font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; max-width:640px; margin:0 auto; padding:18px; line-height:1.6; }
+  a { color:#4da3ff; text-decoration:none; }
+  nav { position:sticky; top:0; z-index:5; background:#08080b; display:flex; flex-wrap:wrap; gap:6px; padding:10px 0; }
+  button { padding:8px 14px; border-radius:99px; border:1px solid #333; background:transparent; color:#ccc; cursor:pointer; font:inherit; font-size:.9rem; }
+  button.on { background:#4da3ff; border-color:#4da3ff; color:#fff; }
+  section { display:none; }
+  section.on { display:block; }
+  h2 { font-size:1.3rem; margin:10px 0; }
+  canvas { display:block; width:100%; border-radius:16px; background:#000; }
+  .box { background:#15151b; border-radius:14px; padding:14px; margin:12px 0; white-space:pre-line; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  label { display:block; margin:10px 0 0; }
   input[type=range] { width:100%; }
-  .info { background:#15151b; border-radius:14px; padding:14px; margin:12px 0; white-space:pre-line; }
-  button { padding:10px 18px; border-radius:99px; border:0; background:#4da3ff; color:#fff; }
   .muted { color:#999; font-size:.85rem; }
+  .view { position:relative; aspect-ratio:1; border-radius:16px; overflow:hidden; background:#000; touch-action:none; cursor:ew-resize; user-select:none; }
+  .view canvas { position:absolute; inset:0; height:100%; border-radius:0; }
+  .line { position:absolute; top:0; bottom:0; width:3px; background:#4da3ff; }
+  .tag { position:absolute; top:10px; background:rgba(0,0,0,.75); padding:3px 10px; border-radius:99px; font-size:.82rem; }
 </style>
 </head>
 <body>
 <a href="index.html">← 자료실로</a>
-<h2>X선 촬영 시뮬레이터</h2>
-<canvas id="cv" width="300" height="300"></canvas>
-<div class="info" id="info"></div>
-<div id="ctrl"></div>
-<p><label><input type="checkbox" id="grid"> 그리드 사용</label></p>
-<button id="reset">처음 값으로</button>
-<p class="muted">원리를 보여 주는 모식도예요. 흐림은 잘 보이도록 과장했고, 수치는 실제 촬영 조건으로 쓸 수 없어요. 밝기는 디지털 영상처럼 자동 보정돼요.</p>
+<nav id="nav"></nav>
+
+<section id="xray">
+  <h2>① X선 촬영 조건</h2>
+  <canvas id="xc" width="300" height="300"></canvas>
+  <div class="box" id="xi"></div>
+  <div id="xs"></div>
+  <label><input type="checkbox" id="grid"> 그리드 사용</label>
+  <p class="box">kVp↑ 대조도↓ · mAs↑ 노이즈↓ 선량↑ · SID↑ 확대↓ · OID↑ 확대↑ · 초점↑ 흐림↑</p>
+</section>
+
+<section id="comp">
+  <h2>② 영상 비교 (좌우로 밀기)</h2>
+  <div class="row" id="pairs"></div>
+  <div class="view" id="view">
+    <canvas id="cB" width="240" height="240"></canvas>
+    <canvas id="cA" width="240" height="240"></canvas>
+    <div class="line" id="line"></div>
+    <span class="tag" id="tA" style="left:10px"></span><span class="tag" id="tB" style="right:10px"></span>
+  </div>
+  <p class="box" id="pd"></p>
+</section>
+
+<section id="ct">
+  <h2>③ CT 촬영 조건</h2>
+  <canvas id="cc" width="240" height="240"></canvas>
+  <div class="box" id="ci"></div>
+  <div id="cs"></div>
+  <p class="muted">작은 점은 지름 5mm 병변이에요. 절편이 두꺼워지면 부분용적효과로 흐려져요.</p>
+</section>
+
+<section id="mri">
+  <h2>④ MRI 대조도 (TR · TE · TI)</h2>
+  <div class="row" id="mp"></div>
+  <canvas id="mc" width="240" height="240"></canvas>
+  <div class="box" id="mi"></div>
+  <div id="ms"></div>
+  <label><input type="checkbox" id="ir"> 반전회복(IR) 사용: TI 적용</label>
+  <p class="muted">신호값은 1.5T 근사값이에요. 병변은 오른쪽 둥근 부분이에요.</p>
+</section>
+
+<section id="half">
+  <h2>⑤ 반감기 (핵의학)</h2>
+  <div class="row" id="hp"></div>
+  <canvas id="hc" width="600" height="360"></canvas>
+  <div class="box" id="hi"></div>
+  <div id="hs"></div>
+  <p class="box">1/Te = 1/Tp + 1/Tb
+유효반감기는 물리적·생물학적 반감기보다 항상 짧아요.</p>
+</section>
+
+<section id="prot">
+  <h2>⑥ 방사선 방어 (거리 · 시간 · 차폐)</h2>
+  <canvas id="pc" width="600" height="220"></canvas>
+  <div class="box" id="pi"></div>
+  <div id="ps"></div>
+  <p class="box">거리 2배 → 선량 1/4 (역제곱)
+시간 2배 → 선량 2배
+반가층(HVL) 1장마다 → 1/2</p>
+</section>
+
+<section id="us">
+  <h2>⑦ 초음파 (주파수)</h2>
+  <canvas id="uc" width="300" height="300"></canvas>
+  <div class="box" id="ui"></div>
+  <div id="us_s"></div>
+  <p class="box">주파수↑ → 파장↓ → 해상도↑, 감쇠↑ → 투과 깊이↓</p>
+</section>
+
+<p class="muted">모두 원리를 보여 주는 모식도예요. 수치를 실제 촬영 조건으로 쓰면 안 돼요.</p>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const N = 300;
-const SET = [
-  ['kv', '관전압 kVp', 50, 120, 1, 70],
-  ['mas', '관전류량 mAs', 1, 50, 1, 10],
-  ['sid', 'SID (cm)', 80, 180, 5, 100],
-  ['oid', 'OID (cm)', 0, 40, 1, 5],
-  ['focus', '초점 크기 (mm)', 0.1, 2, 0.1, 0.6],
-  ['ww', '창 폭 WW (%)', 40, 200, 5, 100]
-];
-SET.forEach(([id, label, min, max, step, val]) => {
-  $('ctrl').insertAdjacentHTML('beforeend',
-    `<p>${label}: <b id="${id}V"></b><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></p>`);
-  $(id).addEventListener('input', draw);
-});
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const gauss = () => Math.sqrt(-2*Math.log(1 - Math.random())) * Math.cos(2*Math.PI*Math.random());
 
-// 가상 팔: [연부조직 두께 cm, 뼈 두께 cm]
-function phantom(x, y) {
+function sliders(box, list, draw) {
+  list.forEach(([id, label, min, max, step, val]) => {
+    $(box).insertAdjacentHTML('beforeend', `<label>${label}: <b id="${id}V">${val}</b><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`);
+    $(id).addEventListener('input', () => { $(id + 'V').textContent = $(id).value; draw(); });
+  });
+}
+const val = (id) => +$(id).value;
+const set = (id, v) => { $(id).value = v; $(id + 'V').textContent = v; };
+function buttons(box, names, pick) {
+  names.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => { [...$(box).children].forEach((x) => x.classList.toggle('on', x === b)); pick(i); };
+    $(box).appendChild(b);
+  });
+}
+function gray(canvas, N, fn) {
+  const ctx = canvas.getContext('2d'), img = ctx.createImageData(N, N);
+  for (let p = 0; p < N*N; p++) {
+    const g = clamp(fn(p % N, (p / N) | 0, p), 0, 255);
+    img.data.set([g, g, g, 255], p*4);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const xy = (i, N) => i / (N-1) * 2 - 1;
+
+/* ---------- ① X선 ---------- */
+const XN = 300;
+function arm(x, y) {
   if ((x/78)**2 + (y/115)**2 > 1) return [0, 0];
-  let soft = 10, bone = 0;
+  let bone = 0;
   [[-28, 13], [24, 17]].forEach(([cx, r]) => {
     const d = Math.abs(x - cx) / r;
     if (d < 1) bone = 2 * Math.sqrt(1 - d*d) * (d < 0.5 ? 0.7 : 1);
   });
   if (x > 0 && bone && Math.abs(y - 5 - (x - 24)*0.4) < 1.2) bone = 0;
-  [1, 1.5, 2.2, 3].forEach((r, i) => {
-    if (Math.hypot(x + 18 - i*11, y - 55) < r) bone = 1;
-  });
-  if (Math.hypot(x + 2, y + 45) < 11) soft += 0.6;
-  return [soft - bone, bone];
+  [1, 1.5, 2.2, 3].forEach((r, i) => { if (Math.hypot(x + 18 - i*11, y - 55) < r) bone = 1; });
+  return [10 - bone, bone];
 }
-
 function blur(src, r) {
   if (r < 1) return src;
   const pass = (a, dx, dy) => a.map((_, p) => {
-    const x = p % N, y = (p / N) | 0;
-    let sum = 0;
-    for (let k = -r; k <= r; k++) {
-      const i = Math.min(N-1, Math.max(0, x + k*dx));
-      const j = Math.min(N-1, Math.max(0, y + k*dy));
-      sum += a[j*N + i];
-    }
-    return sum / (2*r + 1);
+    const x = p % XN, y = (p / XN) | 0;
+    let s = 0;
+    for (let k = -r; k <= r; k++) s += a[clamp(y + k*dy, 0, XN-1)*XN + clamp(x + k*dx, 0, XN-1)];
+    return s / (2*r + 1);
   });
   return pass(pass(src, 1, 0), 0, 1);
 }
-
-const gauss = () => Math.sqrt(-2*Math.log(1 - Math.random())) * Math.cos(2*Math.PI*Math.random());
-
-function draw() {
-  const v = {};
-  SET.forEach(([id]) => { v[id] = +$(id).value; $(id + 'V').textContent = v[id]; });
-  const grid = $('grid').checked;
-  const M = v.sid / (v.sid - v.oid);
-  const Ug = v.focus * v.oid / (v.sid - v.oid);
-  const muS = 0.2 * Math.pow(70 / v.kv, 0.8);
-  const muB = 0.55 * Math.pow(70 / v.kv, 2);
-
-  const body = new Uint8Array(N*N);
-  const P = new Float64Array(N*N);
+function drawXray() {
+  const kv = val('kv'), mas = val('mas'), sid = val('sid'), oid = val('oid'), focus = val('focus'), grid = $('grid').checked;
+  const M = sid / (sid - oid), Ug = focus * oid / (sid - oid);
+  const muS = 0.2 * (70/kv)**0.8, muB = 0.55 * (70/kv)**2;
+  const body = new Uint8Array(XN*XN), P = new Float64Array(XN*XN);
   let sum = 0, n = 0;
-  for (let p = 0; p < N*N; p++) {
-    const x = ((p % N) - N/2) * (200/N) / M;
-    const y = (((p / N) | 0) - N/2) * (200/N) / M;
-    const [s, b] = phantom(x, y);
+  for (let p = 0; p < XN*XN; p++) {
+    const [s, b] = arm(((p % XN) - XN/2) * (200/XN) / M, (((p / XN) | 0) - XN/2) * (200/XN) / M);
     P[p] = Math.exp(-muS*s - muB*b);
     if (s + b > 0) { body[p] = 1; sum += P[p]; n++; }
   }
-
-  let spr = 0.8 * (v.kv / 70) / (1 + v.oid / 15);
-  if (grid) spr *= 0.13;
-  const scatter = spr * sum / n;
-  const N0 = 3000 * (v.mas / 10) * Math.pow(v.kv / 70, 2) * Math.pow(100 / v.sid, 2) * (grid ? 0.75 : 1);
-
-  const I = blur(P.map((t) => t + scatter), Math.round(Ug * 5));
+  const spr = 0.8 * (kv/70) / (1 + oid/15) * (grid ? 0.13 : 1);
+  const N0 = 3000 * (mas/10) * (kv/70)**2 * (100/sid)**2 * (grid ? 0.75 : 1);
+  const I = blur(P.map((t) => t + spr * sum / n), Math.round(Ug * 5));
   let mean = 0;
-  for (let p = 0; p < N*N; p++) if (body[p]) mean += Math.log(I[p]) / n;
-
-  const ctx = $('cv').getContext('2d');
-  const img = ctx.createImageData(N, N);
-  for (let p = 0; p < N*N; p++) {
-    const noisy = Math.log(I[p]) + gauss() / Math.sqrt(N0 * I[p]);
-    const g = 110 - (13000 / v.ww) * (noisy - mean);
-    img.data.set([g, g, g, 255], p*4);
-  }
-  ctx.putImageData(img, 0, 0);
-
-  const det = (v.mas/10) * Math.pow(v.kv/70, 5) * Math.pow(100/v.sid, 2) * (grid ? 0.5 : 1);
-  const skin = (v.mas/10) * Math.pow(v.kv/70, 2) * Math.pow(85 / (v.sid - v.oid - 10), 2);
-  $('info').textContent =
-    `확대율: ${M.toFixed(2)}배\n` +
-    `기하학적 불선예도: ${Ug.toFixed(2)} mm\n` +
-    `산란선/1차선 비: ${spr.toFixed(2)}\n` +
-    `검출기 선량(대략): ${Math.round(det*100)}%\n` +
-    `환자 피부선량(대략): ${Math.round(skin*100)}%`;
+  for (let p = 0; p < XN*XN; p++) if (body[p]) mean += Math.log(I[p]) / n;
+  gray($('xc'), XN, (i, j, p) => 110 - 130 * (Math.log(I[p]) + gauss() / Math.sqrt(N0 * I[p]) - mean));
+  $('xi').textContent = `확대율 ${M.toFixed(2)}배 · 기하학적 불선예도 ${Ug.toFixed(2)}mm\n산란선/1차선 비 ${spr.toFixed(2)} · 검출기 선량 약 ${Math.round((mas/10) * (kv/70)**5 * (100/sid)**2 * (grid ? 50 : 100))}%`;
 }
-$('grid').addEventListener('change', draw);
-$('reset').addEventListener('click', () => {
-  SET.forEach(([id, , , , , val]) => { $(id).value = val; });
-  $('grid').checked = false;
-  draw();
+
+/* ---------- 가상 흉부 CT / 뇌 ---------- */
+function chest(x, y) {
+  if ((x/0.92)**2 + (y/0.68)**2 > 1) return -1000;
+  if ((x/0.92)**2 + (y/0.68)**2 > 0.86) return -100;
+  if (x*x + (y-0.45)**2 < 0.013) return 700;
+  const r = (x/0.82)**2 + (y/0.59)**2;
+  if (r > 0.9 && r < 1.08 && Math.sin(Math.atan2(y, x)*14) > 0.3) return 600;
+  if ((x-0.1)**2 + (y-0.22)**2 < 0.008) return 300;
+  if (((x-0.08)/0.3)**2 + ((y+0.15)/0.27)**2 < 0.8) return ((x-0.08)**2 + (y+0.15)**2 < 0.025) ? 250 : 45;
+  if (((Math.abs(x)-0.45)/0.3)**2 + ((y-0.02)/0.45)**2 < 1) {
+    if ((x+0.45)**2 + (y+0.1)**2 < 0.004) return 40;
+    return [[.3,.05],[.38,.2],[.5,-.15],[.55,.18],[.42,-.3]].some(([a, b]) => (Math.abs(x)-a)**2 + (y-b)**2 < 0.0007) ? 100 : -850;
+  }
+  return 40;
+}
+// 0 배경, 1 지방, 2 두개골, 3 뇌척수액, 4 회백질, 5 백질, 6 병변
+function brain(x, y) {
+  const h = (x/0.78)**2 + (y/0.92)**2;
+  if (h > 1) return 0;
+  if (h > 0.88) return 1;
+  if (h > 0.74) return 2;
+  if (h > 0.70) return 3;
+  if (((x-0.38)/0.14)**2 + ((y+0.05)/0.2)**2 < 1) return 6;
+  if (((Math.abs(x)-0.12)/0.07)**2 + ((y+0.05)/0.26)**2 < 1) return 3;
+  if (Math.abs(x) < 0.012 && Math.abs(y) > 0.35) return 3;
+  return Math.sqrt(h) > 0.71 + 0.04*Math.sin(Math.atan2(y, x)*18) ? 4 : 5;
+}
+
+/* ---------- ② 영상 비교 ---------- */
+const win = (wl, ww) => (cv) => gray(cv, 240, (i, j) => (chest(xy(i,240), xy(j,240)) - (wl - ww/2)) / ww * 255);
+const tone = (t) => (cv) => gray(cv, 240, (i, j) => t[brain(xy(i,240), xy(j,240))]);
+const T1 = [0,235,20,35,110,155,95], T2 = [0,170,15,240,140,95,215];
+const PAIRS = [
+  ['폐창/종격동창', '폐창', win(-600,1500), '종격동창', win(40,400), '폐창은 폐혈관과 결절, 종격동창은 심장·혈관 같은 연부조직을 봐요. WW가 좁을수록 대조도가 커요.'],
+  ['연부창/골창', '연부조직창', win(40,400), '골창', win(400,1800), '골창은 WL과 WW를 크게 해서 피질과 골수를 구분해요.'],
+  ['T1/T2', 'T1', tone(T1), 'T2', tone(T2), 'T1은 뇌척수액이 어둡고 지방이 밝아요. T2는 뇌척수액이 밝아요.'],
+  ['T2/FLAIR', 'T2', tone(T2), 'FLAIR', tone([0,160,15,25,145,105,220]), 'FLAIR는 뇌척수액 신호를 억제해서 뇌실 주변 병변이 잘 보여요.'],
+  ['DWI/ADC', 'DWI', tone([0,30,5,20,100,90,245]), 'ADC', tone([0,20,5,240,125,110,40]), '급성 뇌경색은 DWI에서 밝고 ADC에서 어두워요.'],
+  ['T1/조영증강', 'T1', tone(T1), 'T1 조영', tone([0,235,20,35,115,160,245]), '가돌리늄은 T1을 단축시켜, 혈액뇌장벽이 깨진 병변이 밝아져요.']
+];
+function setPos(p) {
+  p = clamp(p, 0, 100);
+  $('cA').style.clipPath = `inset(0 ${100-p}% 0 0)`;
+  $('line').style.left = p + '%';
+}
+function showPair(i) {
+  const [, a, fa, b, fb, d] = PAIRS[i];
+  fa($('cA')); fb($('cB'));
+  $('tA').textContent = a; $('tB').textContent = b; $('pd').textContent = d;
+  setPos(50);
+}
+const move = (e) => { const r = $('view').getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); };
+$('view').addEventListener('pointerdown', (e) => { $('view').setPointerCapture(e.pointerId); move(e); });
+$('view').addEventListener('pointermove', (e) => { if ($('view').hasPointerCapture(e.pointerId)) move(e); });
+
+/* ---------- ③ CT ---------- */
+function drawCT() {
+  const kv = val('ckv'), mas = val('cmas'), th = val('th'), pitch = val('pitch');
+  const eff = mas / pitch;
+  const noise = 10 * Math.sqrt(200/eff * 5/th) * (120/kv)**1.3;
+  const contrast = 60 * Math.min(1, 5/th);
+  gray($('cc'), 240, (i, j) => {
+    const x = xy(i,240), y = xy(j,240), r = Math.hypot(x, y);
+    if (r > 0.92) return 0;
+    let hu = 40;
+    if (r > 0.82) hu = 120;
+    if ((x-0.3)**2 + y*y < 0.0025) hu = 40 + contrast;
+    if ((x+0.3)**2 + y*y < 0.03) hu = 40 + 60;
+    return (hu + gauss()*noise + 60) / 200 * 255;
+  });
+  $('ci').textContent = `유효 mAs ${Math.round(eff)} (= mAs ÷ pitch)\n노이즈 약 ${noise.toFixed(1)} HU\n선량 약 ${Math.round(eff/200 * (kv/120)**2.6 * 100)}% (120kVp, 200mAs, pitch 1 기준)\n작은 병변 대조도 ${Math.round(contrast)} HU`;
+}
+
+/* ---------- ④ MRI ---------- */
+// [PD, T1, T2]
+const TIS = [[0,1,1], [1,260,80], [0.05,500,1], [1,4200,2000], [0.8,950,100], [0.65,600,80], [0.85,1200,160]];
+function signals() {
+  const tr = val('tr'), te = val('te'), ti = val('ti'), ir = $('ir').checked;
+  return TIS.map(([pd, t1, t2]) => {
+    const lon = ir ? Math.abs(1 - 2*Math.exp(-ti/t1) + Math.exp(-tr/t1)) : 1 - Math.exp(-tr/t1);
+    return pd * lon * Math.exp(-te/t2);
+  });
+}
+function drawMRI() {
+  const s = signals(), max = Math.max(...s, 0.05);
+  gray($('mc'), 240, (i, j) => s[brain(xy(i,240), xy(j,240))] / max * 240);
+  const tr = val('tr'), te = val('te');
+  const kind = $('ir').checked ? (val('ti') < 400 ? 'STIR 계열 (지방 억제)' : val('ti') > 1800 ? 'FLAIR 계열 (물 억제)' : '반전회복')
+    : tr < 900 && te < 30 ? 'T1 강조' : tr > 2000 && te > 70 ? 'T2 강조' : tr > 2000 && te < 30 ? 'PD(양성자밀도) 강조' : '혼합 대조도';
+  $('mi').textContent = `지금 영상: ${kind}\n지방 ${Math.round(s[1]*100)} · 뇌척수액 ${Math.round(s[3]*100)} · 회백질 ${Math.round(s[4]*100)} · 백질 ${Math.round(s[5]*100)} · 병변 ${Math.round(s[6]*100)}`;
+}
+const MP = [['T1', 500, 15, 0, false], ['T2', 4000, 100, 0, false], ['PD', 4000, 15, 0, false], ['FLAIR', 9000, 100, 2450, true], ['STIR', 5000, 30, 180, true]];
+
+/* ---------- ⑤ 반감기 ---------- */
+function drawHalf() {
+  const tp = val('tp'), tb = val('tb'), te = tp*tb/(tp+tb);
+  const c = $('hc').getContext('2d'), W = 600, H = 360, span = Math.max(tp, tb) * 2;
+  c.clearRect(0, 0, W, H);
+  c.strokeStyle = '#333'; c.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach((f) => { c.beginPath(); c.moveTo(0, H*(1-f)); c.lineTo(W, H*(1-f)); c.stroke(); });
+  c.font = '22px sans-serif';
+  [[tp, '#4da3ff', '물리적'], [tb, '#30d158', '생물학적'], [te, '#ff375f', '유효']].forEach(([T, color, name], k) => {
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 4;
+    c.beginPath();
+    for (let x = 0; x <= W; x += 3) c.lineTo(x, H - Math.pow(0.5, x/W*span/T)*(H-8));
+    c.stroke();
+    c.fillText(name, W - 110, 30 + k*28);
+  });
+  c.fillStyle = '#aaa';
+  c.fillText('50%', 6, H/2 - 6);
+  c.fillText(`${span.toFixed(0)}시간`, W - 100, H - 10);
+  $('hi').textContent = `유효반감기 ${te.toFixed(2)}시간\n24시간 뒤 체내 잔류 ${(Math.pow(0.5, 24/te)*100).toFixed(1)}%`;
+}
+const HP = [['F-18 (110분)', 1.8], ['Tc-99m (6시간)', 6], ['I-123 (13시간)', 13.2], ['Tl-201 (73시간)', 73], ['I-131 (8일)', 192]];
+
+/* ---------- ⑥ 방어 ---------- */
+function drawProt() {
+  const d = val('dist'), t = val('time'), h = val('hvl');
+  const dose = 100 / d**2 * t/60 * 0.5**h;
+  const c = $('pc').getContext('2d'), W = 600, H = 220, px = 60 + d/5*480;
+  c.clearRect(0, 0, W, H);
+  c.font = '44px sans-serif';
+  c.fillText('☢️', 20, 125);
+  c.fillText('🧍', px, 125);
+  c.fillStyle = '#888';
+  for (let i = 0; i < h; i++) c.fillRect(px - 16 - i*9, 60, 6, 100);
+  c.strokeStyle = `rgba(255,214,10,${clamp(dose/50, 0.08, 1)})`;
+  c.lineWidth = 3;
+  [-40, 0, 40].forEach((dy) => { c.beginPath(); c.moveTo(80, 110); c.lineTo(px - 20 - h*9, 110 + dy*d/5); c.stroke(); });
+  c.fillStyle = '#ccc'; c.font = '22px sans-serif';
+  c.fillText(`${d} m`, px, 190);
+  $('pi').textContent = `피폭선량 ${dose.toFixed(2)} μSv\n(1m, 차폐 없음에서 시간당 100 μSv인 선원 기준)`;
+}
+
+/* ---------- ⑦ 초음파 ---------- */
+function drawUS() {
+  const f = val('freq'), gap = val('gap');
+  const wl = 1.54 / f, res = wl, depth = 60 / f;
+  const c = $('uc').getContext('2d'), N = 300;
+  const cm = (z) => z / 15 * N;
+  c.fillStyle = '#000'; c.fillRect(0, 0, N, N);
+  for (let y = 0; y < N; y += 3) for (let x = 0; x < N; x += 3) {
+    const z = y / N * 15;
+    const g = Math.random() * 110 * Math.max(0, 1 - z/depth);
+    c.fillStyle = `rgb(${g},${g},${g})`;
+    c.fillRect(x, y, 3, 3);
+  }
+  [2, 5, 9, 13].forEach((z) => {
+    const b = Math.max(0, 1 - z/depth);
+    c.save();
+    c.filter = `blur(${res*3}px)`;
+    c.fillStyle = `rgba(255,255,255,${b})`;
+    [0, gap].forEach((off) => { c.beginPath(); c.ellipse(150, cm(z) + off*14, 12, 3, 0, 0, 7); c.fill(); });
+    c.restore();
+    c.fillStyle = '#4da3ff';
+    c.fillText(`${z}cm`, 6, cm(z));
+  });
+  $('ui').textContent = `파장 ${wl.toFixed(2)}mm (음속 1540m/s)\n축방향 해상도 약 ${res.toFixed(2)}mm (펄스 2주기 기준)\n두 점 간격 ${gap}mm → ${gap >= res ? '구분돼요' : '하나로 보여요'}\n투과 깊이 약 ${depth.toFixed(1)}cm`;
+}
+
+/* ---------- 시작 ---------- */
+sliders('xs', [['kv','관전압 kVp',50,120,1,70], ['mas','관전류량 mAs',1,50,1,10], ['sid','SID (cm)',80,180,5,100], ['oid','OID (cm)',0,40,1,5], ['focus','초점 크기 (mm)',0.1,2,0.1,0.6]], drawXray);
+$('grid').onchange = drawXray;
+sliders('cs', [['ckv','관전압 kVp',80,140,20,120], ['cmas','mAs',20,400,10,200], ['th','절편 두께 (mm)',1,10,1,5], ['pitch','pitch',0.5,2,0.1,1]], drawCT);
+sliders('ms', [['tr','TR (ms)',200,10000,100,500], ['te','TE (ms)',10,160,5,15], ['ti','TI (ms)',50,3000,10,2450]], drawMRI);
+$('ir').onchange = drawMRI;
+buttons('mp', MP.map((m) => m[0]), (i) => {
+  const [, tr, te, ti, ir] = MP[i];
+  set('tr', tr); set('te', te); if (ir) set('ti', ti); $('ir').checked = ir;
+  drawMRI();
 });
-draw();
+sliders('hs', [['tp','물리적 반감기 (시간)',0.5,200,0.1,6], ['tb','생물학적 반감기 (시간)',0.5,200,0.5,24]], drawHalf);
+buttons('hp', HP.map((h) => h[0]), (i) => { set('tp', HP[i][1]); drawHalf(); });
+sliders('ps', [['dist','거리 (m)',0.5,5,0.5,1], ['time','시간 (분)',5,120,5,60], ['hvl','차폐 (반가층 장수)',0,6,1,0]], drawProt);
+sliders('us_s', [['freq','주파수 (MHz)',2,15,0.5,5], ['gap','두 점 간격 (mm)',0.1,2,0.1,0.5]], drawUS);
+buttons('pairs', PAIRS.map((p) => p[0]), showPair);
+
+const TABS = [['xray','① X선',drawXray], ['comp','② 영상 비교',() => $('pairs').children[0].click()], ['ct','③ CT',drawCT], ['mri','④ MRI',drawMRI], ['half','⑤ 반감기',drawHalf], ['prot','⑥ 방어',drawProt], ['us','⑦ 초음파',drawUS]];
+buttons('nav', TABS.map((t) => t[1]), (i) => {
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === TABS[i][0]));
+  history.replaceState(null, '', '#' + TABS[i][0]);
+  TABS[i][2]();
+});
+$('nav').children[Math.max(0, TABS.findIndex((t) => '#' + t[0] === location.hash))].click();
 </script>
 </body>
 </html>
