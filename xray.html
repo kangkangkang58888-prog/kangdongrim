@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X선 시뮬레이터</title>
+<style>
+  body { background:#08080b; color:#f5f5f7; font-family:-apple-system,'Malgun Gothic',sans-serif; max-width:620px; margin:0 auto; padding:20px; line-height:1.6; }
+  canvas { width:100%; border-radius:16px; background:#000; }
+  a { color:#4da3ff; }
+  input[type=range] { width:100%; }
+  .info { background:#15151b; border-radius:14px; padding:14px; margin:12px 0; white-space:pre-line; }
+  button { padding:10px 18px; border-radius:99px; border:0; background:#4da3ff; color:#fff; }
+  .muted { color:#999; font-size:.85rem; }
+</style>
+</head>
+<body>
+<a href="index.html">← 자료실로</a>
+<h2>X선 촬영 시뮬레이터</h2>
+<canvas id="cv" width="300" height="300"></canvas>
+<div class="info" id="info"></div>
+<div id="ctrl"></div>
+<p><label><input type="checkbox" id="grid"> 그리드 사용</label></p>
+<button id="reset">처음 값으로</button>
+<p class="muted">원리를 보여 주는 모식도예요. 흐림은 잘 보이도록 과장했고, 수치는 실제 촬영 조건으로 쓸 수 없어요. 밝기는 디지털 영상처럼 자동 보정돼요.</p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const N = 300;
+const SET = [
+  ['kv', '관전압 kVp', 50, 120, 1, 70],
+  ['mas', '관전류량 mAs', 1, 50, 1, 10],
+  ['sid', 'SID (cm)', 80, 180, 5, 100],
+  ['oid', 'OID (cm)', 0, 40, 1, 5],
+  ['focus', '초점 크기 (mm)', 0.1, 2, 0.1, 0.6],
+  ['ww', '창 폭 WW (%)', 40, 200, 5, 100]
+];
+SET.forEach(([id, label, min, max, step, val]) => {
+  $('ctrl').insertAdjacentHTML('beforeend',
+    `<p>${label}: <b id="${id}V"></b><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></p>`);
+  $(id).addEventListener('input', draw);
+});
+
+// 가상 팔: [연부조직 두께 cm, 뼈 두께 cm]
+function phantom(x, y) {
+  if ((x/78)**2 + (y/115)**2 > 1) return [0, 0];
+  let soft = 10, bone = 0;
+  [[-28, 13], [24, 17]].forEach(([cx, r]) => {
+    const d = Math.abs(x - cx) / r;
+    if (d < 1) bone = 2 * Math.sqrt(1 - d*d) * (d < 0.5 ? 0.7 : 1);
+  });
+  if (x > 0 && bone && Math.abs(y - 5 - (x - 24)*0.4) < 1.2) bone = 0;
+  [1, 1.5, 2.2, 3].forEach((r, i) => {
+    if (Math.hypot(x + 18 - i*11, y - 55) < r) bone = 1;
+  });
+  if (Math.hypot(x + 2, y + 45) < 11) soft += 0.6;
+  return [soft - bone, bone];
+}
+
+function blur(src, r) {
+  if (r < 1) return src;
+  const pass = (a, dx, dy) => a.map((_, p) => {
+    const x = p % N, y = (p / N) | 0;
+    let sum = 0;
+    for (let k = -r; k <= r; k++) {
+      const i = Math.min(N-1, Math.max(0, x + k*dx));
+      const j = Math.min(N-1, Math.max(0, y + k*dy));
+      sum += a[j*N + i];
+    }
+    return sum / (2*r + 1);
+  });
+  return pass(pass(src, 1, 0), 0, 1);
+}
+
+const gauss = () => Math.sqrt(-2*Math.log(1 - Math.random())) * Math.cos(2*Math.PI*Math.random());
+
+function draw() {
+  const v = {};
+  SET.forEach(([id]) => { v[id] = +$(id).value; $(id + 'V').textContent = v[id]; });
+  const grid = $('grid').checked;
+  const M = v.sid / (v.sid - v.oid);
+  const Ug = v.focus * v.oid / (v.sid - v.oid);
+  const muS = 0.2 * Math.pow(70 / v.kv, 0.8);
+  const muB = 0.55 * Math.pow(70 / v.kv, 2);
+
+  const body = new Uint8Array(N*N);
+  const P = new Float64Array(N*N);
+  let sum = 0, n = 0;
+  for (let p = 0; p < N*N; p++) {
+    const x = ((p % N) - N/2) * (200/N) / M;
+    const y = (((p / N) | 0) - N/2) * (200/N) / M;
+    const [s, b] = phantom(x, y);
+    P[p] = Math.exp(-muS*s - muB*b);
+    if (s + b > 0) { body[p] = 1; sum += P[p]; n++; }
+  }
+
+  let spr = 0.8 * (v.kv / 70) / (1 + v.oid / 15);
+  if (grid) spr *= 0.13;
+  const scatter = spr * sum / n;
+  const N0 = 3000 * (v.mas / 10) * Math.pow(v.kv / 70, 2) * Math.pow(100 / v.sid, 2) * (grid ? 0.75 : 1);
+
+  const I = blur(P.map((t) => t + scatter), Math.round(Ug * 5));
+  let mean = 0;
+  for (let p = 0; p < N*N; p++) if (body[p]) mean += Math.log(I[p]) / n;
+
+  const ctx = $('cv').getContext('2d');
+  const img = ctx.createImageData(N, N);
+  for (let p = 0; p < N*N; p++) {
+    const noisy = Math.log(I[p]) + gauss() / Math.sqrt(N0 * I[p]);
+    const g = 110 - (13000 / v.ww) * (noisy - mean);
+    img.data.set([g, g, g, 255], p*4);
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const det = (v.mas/10) * Math.pow(v.kv/70, 5) * Math.pow(100/v.sid, 2) * (grid ? 0.5 : 1);
+  const skin = (v.mas/10) * Math.pow(v.kv/70, 2) * Math.pow(85 / (v.sid - v.oid - 10), 2);
+  $('info').textContent =
+    `확대율: ${M.toFixed(2)}배\n` +
+    `기하학적 불선예도: ${Ug.toFixed(2)} mm\n` +
+    `산란선/1차선 비: ${spr.toFixed(2)}\n` +
+    `검출기 선량(대략): ${Math.round(det*100)}%\n` +
+    `환자 피부선량(대략): ${Math.round(skin*100)}%`;
+}
+$('grid').addEventListener('change', draw);
+$('reset').addEventListener('click', () => {
+  SET.forEach(([id, , , , , val]) => { $(id).value = val; });
+  $('grid').checked = false;
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
