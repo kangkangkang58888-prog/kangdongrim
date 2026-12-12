@@ -335,8 +335,7 @@
 
   <script>
     // =========================================================
-    // DATA 1. 국가고시 시험과목 (사진 기준)
-    //    3교시 과목명은 사진이 흐려서 확인이 필요해요.
+    // DATA 1. 국가고시 시험과목
     // =========================================================
     const EXAM = [
       {
@@ -386,7 +385,6 @@
 
     // =========================================================
     // DATA 2. 과목 목록
-    //    match: 국가고시 과목명과 연결 → 교시와 문제 수가 자동 표시
     // =========================================================
     const SUBJECTS = [
       { id: 'ct',      name: 'CT 검사학',        initial: 'CT', match: ['CT'] },
@@ -425,7 +423,7 @@
     SUBJECTS.forEach((s, i) => { s.color = PALETTE[i % PALETTE.length]; });
 
     // =========================================================
-    // DATA 3. 카테고리 (게시물을 올릴 때 고르는 자료 성격)
+    // DATA 3. 카테고리
     // =========================================================
     const CATEGORIES = [
       { name: '시험범위', desc: '시험에 나오는 범위를 한눈에 정리한 자료' },
@@ -438,31 +436,14 @@
     ];
 
     // =========================================================
-    // DATA 4. 처음 들어 있는 게시물 (파일은 나중에 글 수정에서 첨부)
+    // DATA 4. 기본 게시물 (지금은 비어 있어요)
+    //    나중에 자료를 넣고 싶으면 아래 형식으로 [ ] 안에 추가하세요.
+    //    항목 사이에는 쉼표를 넣고, title은 중복되면 안 돼요.
+    //
+    //    { subjectId: 'ct', category: '기타', title: 'CT 자료',
+    //      body: 'CT 자료 열기: https://drive.google.com/...' }
     // =========================================================
     const SEED = [
-      { subjectId: 'ct', category: '시험범위', title: 'CT 10·11·12장 시험범위 정리',
-        body: '10장 특수 CT검사, 11장, 12장 강의 내용을 이미지 포함 인쇄용 PDF로 정리. 10장은 그림 포함, 11·12장은 원본에 그림이 없어 텍스트 중심.' },
-      { subjectId: 'ct', category: '리포트', title: 'CT 8장 기본 CT검사·부위별 요점정리',
-        body: '기본 CT검사와 프로토콜, 두경부 CT, 검사준비, 환자응대, 뇌졸중, Orbit·Facial·Temporal bone 등 부위별 요점과 해부학 영상 포함. 한글/워드 인쇄본 제출.' },
-      { subjectId: 'ct', category: '리포트', title: 'CT 9장 3차원 영상기법',
-        body: 'SSD, MIP, MinIP, VRT, Virtual Endoscopy, MPR, CPR의 특징과 영상 첨부. A4 6장 이상, 17일(화)까지 제출.' },
-      { subjectId: 'ct', category: '리포트', title: 'CT 10장 특수 CT검사',
-        body: 'Brain stereotactic CT, 방사선 치료계획용 CT, CT 유도하 조직생검, Cisternography, Fat CT, Virtual endoscopy, CT perfusion, Cardiac CT의 목적과 특성.' },
-      { subjectId: 'mri', category: '시험범위', title: 'MRI 기말 서술형 답안 정리',
-        body: '서술형 5문제: fMRI 원리, 뇌경색 확산강조영상(DWI), 관류 MRI 원리와 변수, MRS 종류, 조영제 작용기전. 외우기 쉽게 간단히 정리. 객관식은 장치 3문제, 허상 2문제.' },
-      { subjectId: 'mri', category: '리포트', title: 'MRI 기본 원리와 영상화 기법',
-        body: '이완과 영상 대조도, 영상화 및 푸리에 변환, 펄스 시퀀스, MR 유속현상과 MRA, 부록 공식 정리.' },
-      { subjectId: 'us', category: '시험범위', title: '초음파영상학 기말 범위',
-        body: '이론 10문제 + 영상 10문제, 누적 범위. 초음파 물리, 전립선 TRUS(자세·해부·BPH·암), 자궁내막 주기, 골반강, 유방, 산과 CRL, 심장 창·단면, 상복부, 난소, 태아 도플러, 어깨 근골격계.' },
-      { subjectId: 'nm', category: '이미지', title: '핵의학Ⅱ 임상 핵심 이미지 12장',
-        body: '신장, DMSA, 고환, 골스캔, 골수, 림프, 동맥, 정맥 영상. 각 영상의 설명, 사용 약품, 촬영 이유, 특징 3가지 정리. 기말은 영상 문제 위주.' },
-      { subjectId: 'rb', category: '발표', title: '직접작용 vs 간접작용 발표',
-        body: '전리방사선의 직접작용과 간접작용 비교. 10분 분량 15슬라이드 대본, 국가고시 문제 포함, 슬라이드별 사진 삽입 위치 안내.' },
-      { subjectId: 'physio', category: '리포트', title: '3 호흡생리 보고서',
-        body: '호흡운동, 가스교환, 호흡조절 중심. 생리학 강의자료 3_호흡생리.pdf 기반.' },
-      { subjectId: 'physio', category: '리포트', title: '5 림프계 보고서',
-        body: '림프관, 림프기관(가슴샘·지라·편도), 부위별 림프계통. 생리학 강의자료 5_림프계.pdf 기반.' }
     ];
 
     // =========================================================
@@ -475,6 +456,9 @@
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
       ));
+      // 본문 안의 http 링크를 📎 버튼으로 바꿔 줍니다
+      const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s]+)/g,
+        '<a class="btn btn-primary btn-sm" href="$1" target="_blank" rel="noopener">📎 파일 열기</a>');
       const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const fmtSize = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
       const fmtDate = (t) => new Date(t).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -536,15 +520,40 @@
         });
       }
 
+      // 예전에 저장된 게시물을 처음 한 번만 전부 비웁니다.
+      async function cleanOnce() {
+        if (localStorage.getItem('rad-clean-v2')) return;
+        await new Promise((res, rej) => {
+          const t = txn(['posts', 'files'], 'readwrite');
+          t.objectStore('posts').clear();
+          t.objectStore('files').clear();
+          t.oncomplete = res;
+          t.onerror = () => rej(t.error);
+        });
+        localStorage.removeItem('rad-seeded');
+        localStorage.removeItem('rad-seed-v1');
+        localStorage.setItem('rad-clean-v2', '1');
+      }
+
+      // SEED에 새로 추가한 자료만 자동으로 넣습니다.
+      // 이미 있는 글과 사용자가 지운 글은 다시 넣지 않아요.
       async function seedIfNeeded() {
-        if (localStorage.getItem('rad-seed-v1')) return;
-        const now = Date.now();
-        const t = txn('posts', 'readwrite');
-        SEED.forEach((s, i) => t.objectStore('posts').put({
-          id: uid(), ...s, done: false, fileCount: 0, createdAt: now - i * 1000
-        }));
-        await new Promise((res) => (t.oncomplete = res));
-        localStorage.setItem('rad-seed-v1', '1');
+        const existing = await dbAllPosts();
+        const existingTitles = new Set(existing.map((p) => p.title));
+        const seeded = new Set(JSON.parse(localStorage.getItem('rad-seeded') || '[]'));
+
+        const fresh = SEED.filter((s) => !existingTitles.has(s.title) && !seeded.has(s.title));
+        if (fresh.length) {
+          const now = Date.now();
+          const t = txn('posts', 'readwrite');
+          fresh.forEach((s, i) => t.objectStore('posts').put({
+            id: uid(), ...s, done: false, fileCount: 0, createdAt: now - i * 1000
+          }));
+          await new Promise((res) => (t.oncomplete = res));
+        }
+
+        SEED.forEach((s) => seeded.add(s.title));
+        localStorage.setItem('rad-seeded', JSON.stringify([...seeded]));
       }
 
       // ---------- 상태 ----------
@@ -820,7 +829,7 @@
           </div>
 
           <div class="box">
-            <div class="body-text">${p.body ? esc(p.body) : '<span class="muted">내용이 없어요.</span>'}</div>
+            <div class="body-text">${p.body ? linkify(p.body) : '<span class="muted">내용이 없어요.</span>'}</div>
           </div>
 
           <h3 class="section-sub">첨부 파일</h3>
@@ -1076,6 +1085,7 @@
       // ---------- 시작 ----------
       (async () => {
         db = await openDB();
+        await cleanOnce();
         await seedIfNeeded();
         if (!location.hash) history.replaceState(null, '', '#/');
         await render();
