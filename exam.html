@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>모의고사 | 강동림 자료실</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#08080b; color:#f5f5f7; font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; max-width:640px; margin:0 auto; padding:18px; line-height:1.6; }
+  a { color:#4da3ff; text-decoration:none; }
+  h1 { font-size:1.6rem; margin:8px 0; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; padding:10px 0; position:sticky; top:0; background:#08080b; z-index:5; }
+  button { font:inherit; cursor:pointer; }
+  nav button, .btn { padding:9px 16px; border-radius:99px; border:1px solid #333; background:transparent; color:#ccc; font-size:.9rem; }
+  nav button.on, .btn.pri { background:#4da3ff; border-color:#4da3ff; color:#fff; }
+  .btn.bad { color:#ff453a; border-color:#5a2a27; }
+  .btn.sm { padding:6px 12px; font-size:.8rem; }
+  section { display:none; }
+  section.on { display:block; }
+  .box { background:#15151b; border-radius:16px; padding:16px; margin:12px 0; }
+  .muted { color:#999; font-size:.85rem; }
+  input, select, textarea { width:100%; padding:11px 14px; border-radius:12px; border:1px solid #333; background:#0d0d12; color:#fff; font:inherit; margin-top:6px; }
+  textarea { min-height:80px; resize:vertical; }
+  label { display:block; margin-top:12px; color:#aaa; font-size:.88rem; }
+  .chk { display:flex; gap:8px; align-items:center; margin:6px 0; color:#ddd; }
+  .chk input { width:auto; margin:0; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tag { display:inline-block; font-size:.74rem; padding:3px 10px; border-radius:99px; background:#1f2a3a; color:#8ec5ff; margin-right:6px; }
+  .item { border-top:1px solid #26262e; padding:12px 0; }
+  .item:first-child { border-top:0; }
+  .q { font-size:1.1rem; white-space:pre-wrap; margin:12px 0; }
+  .ch { display:block; width:100%; text-align:left; padding:13px 15px; margin-top:8px; border-radius:14px; border:1px solid #333; background:#0d0d12; color:#fff; }
+  .ch.on { border-color:#4da3ff; background:#13294a; }
+  .ch.ok { border-color:#30d158; background:#0f2d1b; }
+  .ch.no { border-color:#ff453a; background:#321412; }
+  .nums { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px; }
+  .nums button { width:34px; height:34px; border-radius:10px; border:1px solid #333; background:transparent; color:#aaa; font-size:.8rem; }
+  .nums button.did { background:#1f3b63; color:#fff; border-color:#2f5a96; }
+  .nums button.cur { outline:2px solid #fff; }
+  .bar { height:8px; border-radius:99px; background:#26262e; overflow:hidden; margin-top:4px; }
+  .bar i { display:block; height:100%; background:#4da3ff; }
+  .bar.r i { background:#ff453a; }
+  .big { font-size:2.4rem; font-weight:800; }
+  .red { color:#ff6b61; } .grn { color:#4cd97b; } .yel { color:#ffd60a; }
+  canvas { width:100%; border-radius:12px; background:#0d0d12; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  td, th { padding:8px 4px; border-top:1px solid #26262e; text-align:center; }
+  td:first-child, th:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<a href="index.html">← 자료실로</a>
+<h1>모의고사</h1>
+<nav id="nav"></nav>
+
+<section id="bank">
+  <div class="box">
+    <b>문제 한 개 추가</b>
+    <label>과목<select id="bSub"></select></label>
+    <label>문제<textarea id="bQ"></textarea></label>
+    <label>보기 ①<input id="c0"></label><label>보기 ②<input id="c1"></label><label>보기 ③<input id="c2"></label>
+    <label>보기 ④<input id="c3"></label><label>보기 ⑤<input id="c4"></label>
+    <label>정답<select id="bAns"><option value="1">①</option><option value="2">②</option><option value="3">③</option><option value="4">④</option><option value="5">⑤</option></select></label>
+    <label>해설 (선택)<textarea id="bEx"></textarea></label>
+    <div class="row"><button class="btn pri" data-act="addOne">추가</button></div>
+  </div>
+  <div class="box">
+    <b>한꺼번에 넣기 (붙여넣기 · 사진 OCR)</b>
+    <label>과목<select id="iSub"></select></label>
+    <label>사진 / 캡처 이미지에서 글자 읽기<input type="file" id="ocrF" accept="image/*" multiple></label>
+    <p class="muted" id="ocrSt">이미지만 읽을 수 있어요. PDF는 캡처해서 올리세요. 읽은 글은 틀릴 수 있으니 아래에서 꼭 고치세요.</p>
+    <label>문제 글 (아래 형식)<textarea id="bulk" style="min-height:180px" placeholder="1. 문제&#10;① 보기&#10;② 보기&#10;③ 보기&#10;④ 보기&#10;⑤ 보기&#10;정답: 3&#10;해설: ..."></textarea></label>
+    <div class="row"><button class="btn pri" data-act="parse">문제로 변환</button></div>
+    <p class="muted" id="parseSt"></p>
+  </div>
+  <div class="row"><select id="lSub" style="flex:1"></select><button class="btn sm" data-act="bkExp">백업 받기</button><button class="btn sm" data-act="bkImp">백업 불러오기</button><input type="file" id="bkF" accept=".json" hidden></div>
+  <div class="box" id="bankList"></div>
+</section>
+
+<section id="exam"><div id="exBody"></div></section>
+
+<section id="rec">
+  <div class="box"><b>점수 변화</b><canvas id="chart" width="600" height="260"></canvas><p class="muted">점선은 합격선 60%예요.</p></div>
+  <div class="box" id="pred"></div>
+  <div class="box" id="hist"></div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const jset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const SUBJ = ['의료관계법규','방사선물리','전기전자개론','의료영상정보','방사선계측','방사선장치(기기)','방사선생물','방사선관리','인체해부','인체생리','공중보건','방사선영상','투시조영','혈관조영','초음파','CT','MRI','핵의학','방사선치료','품질관리'];
+const CIRC = '①②③④⑤';
+const DAY = 864e5, F = 19/81;
+const getBank = () => jget('rad-bank', []), getExams = () => jget('rad-exams', []), getNotes = () => jget('rad-notes', []);
+const fillSel = (id, all) => { $(id).innerHTML = (all ? `<option value="">${all}</option>` : '') + SUBJ.map((s) => `<option>${esc(s)}</option>`).join(''); };
+const mmss = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+/* ---------- 문제 붙여넣기 변환 ---------- */
+function parseBulk(text, sub) {
+  const out = []; let skipped = 0;
+  const blocks = text.replace(/\r/g, '').split(/\n(?=\s*\d{1,3}\s*[.)]\s)/);
+  for (const b of blocks) {
+    const m = b.match(/^\s*\d{1,3}\s*[.)]\s*([\s\S]*)$/);
+    if (!m) continue;
+    let body = m[1], ans = 0, expl = '';
+    const am = body.match(/\n\s*(?:정답|답)\s*[:：]?\s*([①-⑤1-5])([\s\S]*)$/);
+    if (am) {
+      ans = CIRC.includes(am[1]) ? CIRC.indexOf(am[1]) + 1 : +am[1];
+      expl = am[2].replace(/^[\s:：]*(?:해설\s*[:：]?)?/, '').trim();
+      body = body.slice(0, am.index);
+    }
+    const parts = body.split(/\s*([①-⑤])\s*/);
+    const q = parts[0].trim(), ch = [];
+    for (let i = 1; i < parts.length; i += 2) ch[CIRC.indexOf(parts[i])] = (parts[i+1] || '').replace(/\s+/g, ' ').trim();
+    const c = Array.from(ch, (x) => x || '');
+    if (!q || c.filter(Boolean).length < 2) { skipped++; continue; }
+    out.push({ id: uid(), sub, q: q.replace(/\s*\n\s*/g, ' '), c, ans: ans <= c.length ? ans : 0, expl });
+  }
+  return { out, skipped };
+}
+
+/* ---------- OCR ---------- */
+async function ocr(files) {
+  const st = $('ocrSt');
+  try {
+    if (!window.Tesseract) {
+      st.textContent = '글자 읽는 도구를 불러오는 중…';
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        s.onload = res; s.onerror = () => rej(new Error('도구를 불러오지 못했어요'));
+        document.head.appendChild(s);
+      });
+    }
+    for (let i = 0; i < files.length; i++) {
+      const r = await Tesseract.recognize(files[i], 'kor+eng', { logger: (m) => {
+        if (m.status === 'recognizing text') st.textContent = `사진 ${i+1}/${files.length} 읽는 중 ${Math.round(m.progress * 100)}%`;
+        else st.textContent = `사진 ${i+1}/${files.length} 준비 중… (처음엔 언어 데이터를 받느라 1분쯤 걸려요)`;
+      } });
+      $('bulk').value += ($('bulk').value ? '\n' : '') + r.data.text;
+    }
+    st.textContent = '끝! 아래 글을 고친 뒤 [문제로 변환]을 누르세요. 번호, ①~⑤, 정답 줄이 형식에 맞는지 확인하세요.';
+  } catch (e) { st.textContent = '오류: ' + e.message; }
+}
+
+/* ---------- 문제은행 ---------- */
+function drawBank() {
+  const f = $('lSub').value, all = getBank();
+  const list = all.filter((b) => !f || b.sub === f);
+  const cnt = {}; all.forEach((b) => { cnt[b.sub] = (cnt[b.sub] || 0) + 1; });
+  const sum = Object.entries(cnt).map(([s, n]) => `${esc(s)} ${n}`).join(' · ');
+  $('bankList').innerHTML = `<p class="muted">전체 ${all.length}문제${sum ? ' · ' + sum : ''}</p>` + (list.length ? list.map((b) => `<div class="item">
+    <span class="tag">${esc(b.sub)}</span>${b.ans ? `<span class="muted">정답 ${CIRC[b.ans-1]}</span>` : `<span class="red">⚠ 정답 없음</span> <select data-setans="${b.id}" style="width:auto;padding:4px 8px"><option value="">정답 선택</option>${b.c.map((x, i) => x ? `<option value="${i+1}">${CIRC[i]}</option>` : '').join('')}</select>`}
+    <p style="margin-top:6px;white-space:pre-wrap">${esc(b.q)}</p>
+    <p class="muted">${b.c.map((x, i) => x ? CIRC[i] + ' ' + esc(x) : '').filter(Boolean).join(' · ')}</p>
+    <button class="btn bad sm" data-del="${b.id}" style="margin-top:6px">삭제</button></div>`).join('') : '<p class="muted">문제가 없어요.</p>');
+}
+
+/* ---------- 모의고사 ---------- */
+let ex = null;
+function drawExam() {
+  const box = $('exBody');
+  if (!ex) {
+    const bank = getBank().filter((b) => b.ans > 0), cnt = {};
+    bank.forEach((b) => { cnt[b.sub] = (cnt[b.sub] || 0) + 1; });
+    const subs = SUBJ.filter((s) => cnt[s]);
+    box.innerHTML = `<div class="box"><b>모의고사 설정</b><p class="muted">정답이 입력된 문제 ${bank.length}개</p>
+      <div id="exSubs">${subs.map((s) => `<label class="chk"><input type="checkbox" value="${esc(s)}" checked> ${esc(s)} (${cnt[s]})</label>`).join('') || '<p class="muted">문제은행에 문제를 먼저 넣어 주세요.</p>'}</div>
+      <label>문제 수<input type="number" id="exN" value="20" min="1" max="300"></label>
+      <label>제한 시간 (분)<input type="number" id="exM" value="30" min="1" max="300"></label>
+      <div class="row"><button class="btn pri" data-act="exStart">시작</button></div></div>`;
+    return;
+  }
+  if (ex.done) { drawResult(); return; }
+  const i = ex.i, b = ex.qs[i];
+  box.innerHTML = `<div class="box">
+    <div class="head"><span class="tag">${i+1} / ${ex.qs.length} · ${esc(b.sub)}</span><b id="exT"></b></div>
+    <p class="q">${esc(b.q)}</p>
+    ${b.c.map((x, k) => x ? `<button class="ch ${ex.ans[i] === k+1 ? 'on' : ''}" data-pick="${k+1}">${CIRC[k]} ${esc(x)}</button>` : '').join('')}
+    <div class="row" style="justify-content:space-between">
+      <button class="btn sm" data-go="${i-1}" ${i ? '' : 'disabled'}>이전</button>
+      <button class="btn sm" data-go="${i+1}" ${i < ex.qs.length - 1 ? '' : 'disabled'}>다음</button>
+    </div>
+    <div class="nums">${ex.qs.map((_, k) => `<button class="${ex.ans[k] ? 'did' : ''} ${k === i ? 'cur' : ''}" data-go="${k}">${k+1}</button>`).join('')}</div>
+    <div class="row"><button class="btn pri" data-act="exSubmit">제출하기</button><button class="btn bad sm" data-act="exQuit">그만두기</button></div></div>`;
+  tickT();
+}
+function tickT() {
+  if (!ex || ex.done) return;
+  const left = Math.max(0, Math.round((ex.end - Date.now()) / 1000));
+  if ($('exT')) { $('exT').textContent = '남은 시간 ' + mmss(left); $('exT').className = left < 60 ? 'red' : ''; }
+  if (left <= 0) submit();
+}
+function exStart() {
+  const subs = [...document.querySelectorAll('#exSubs input:checked')].map((x) => x.value);
+  const pool = getBank().filter((b) => b.ans > 0 && subs.includes(b.sub));
+  if (!pool.length) { alert('문제가 없어요. 과목을 고르거나 문제를 추가하세요.'); return; }
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const n = Math.max(1, Math.min(pool.length, +$('exN').value || 20)), min = Math.max(1, +$('exM').value || 30);
+  ex = { qs: pool.slice(0, n), ans: [], i: 0, start: Date.now(), end: Date.now() + min * 60000, done: false };
+  ex.tid = setInterval(tickT, 1000);
+  drawExam();
+}
+const judge = (by) => {
+  let c = 0, n = 0, fail = [];
+  for (const s in by) { c += by[s][0]; n += by[s][1]; if (by[s][1] && by[s][0] / by[s][1] < 0.4) fail.push(s); }
+  const pct = n ? c / n * 100 : 0;
+  return { pct, fail, pass: pct >= 60 && !fail.length };
+};
+function submit() {
+  clearInterval(ex.tid);
+  const by = {}, wrong = [];
+  ex.qs.forEach((b, i) => {
+    by[b.sub] = by[b.sub] || [0, 0]; by[b.sub][1]++;
+    if (ex.ans[i] === b.ans) by[b.sub][0]++; else wrong.push(i);
+  });
+  const rec = { at: Date.now(), n: ex.qs.length, correct: ex.qs.length - wrong.length, by, sec: Math.round((Date.now() - ex.start) / 1000) };
+  const exams = getExams(); exams.push(rec); jset('rad-exams', exams);
+  const notes = getNotes(); let added = 0;
+  wrong.forEach((i) => {
+    const b = ex.qs[i];
+    if (notes.some((n) => n.qid === b.id)) return;
+    notes.push({ id: uid(), qid: b.id, sub: b.sub, cause: '개념 부족', at: Date.now(), due: 0,
+      q: b.q + '\n' + b.c.map((x, k) => x ? CIRC[k] + ' ' + x : '').filter(Boolean).join('\n'),
+      a: CIRC[b.ans-1] + ' ' + b.c[b.ans-1] + (b.expl ? '\n' + b.expl : '') });
+    added++;
+  });
+  jset('rad-notes', notes);
+  Object.assign(ex, { done: true, rec, wrong, added });
+  drawExam();
+}
+function drawResult() {
+  const r = ex.rec, j = judge(r.by);
+  const rows = Object.entries(r.by).map(([s, [c, n]]) => {
+    const p = n ? c / n * 100 : 0;
+    return `<p style="margin-top:10px">${esc(s)} <b class="${p < 40 ? 'red' : ''}">${c}/${n} (${Math.round(p)}%)${p < 40 ? ' 과락' : ''}</b></p><div class="bar ${p < 40 ? 'r' : ''}"><i style="width:${p}%"></i></div>`;
+  }).join('');
+  $('exBody').innerHTML = `<div class="box">
+    <p class="muted">결과 · 걸린 시간 ${mmss(r.sec)}</p>
+    <p class="big ${j.pass ? 'grn' : 'red'}">${Math.round(j.pct)}점</p>
+    <p>${r.correct} / ${r.n} 정답 · ${j.pass ? '합격선을 넘었어요' : j.fail.length ? '과락 과목이 있어요: ' + esc(j.fail.join(', ')) : '합격선(60%)에 못 미쳤어요'}</p>
+    ${rows}
+    <p class="muted" style="margin-top:12px">틀린 ${ex.wrong.length}문제 중 ${ex.added}개를 오답노트에 새로 넣었어요. 공부 기록 페이지의 복습 탭에서 풀 수 있어요.</p>
+    <div class="row"><button class="btn pri" data-act="exAgain">다시 설정하기</button><a class="btn" href="study.html#rev">복습하러 가기</a></div></div>
+    ${ex.wrong.length ? '<div class="box"><b>틀린 문제</b>' + ex.wrong.map((i) => { const b = ex.qs[i]; return `<div class="item"><span class="tag">${esc(b.sub)}</span><p style="white-space:pre-wrap;margin-top:6px">${esc(b.q)}</p>
+      <p class="muted">내 답 ${ex.ans[i] ? CIRC[ex.ans[i]-1] : '(안 품)'} · 정답 <b class="grn">${CIRC[b.ans-1]} ${esc(b.c[b.ans-1])}</b></p>${b.expl ? `<p class="muted">${esc(b.expl)}</p>` : ''}</div>`; }).join('') + '</div>' : ''}`;
+}
+
+/* ---------- 기록 · 예측 ---------- */
+function retention() {
+  const by = {}, now = Date.now();
+  getNotes().forEach((n) => {
+    if (!n.s) return;
+    const r = Math.pow(1 + F * Math.max(0, now - n.last) / DAY / n.s, -0.5);
+    by[n.sub] = by[n.sub] || [0, 0]; by[n.sub][0] += r; by[n.sub][1]++;
+  });
+  return by;
+}
+function drawRec() {
+  const exams = getExams();
+  const cv = $('chart'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  c.font = '18px sans-serif'; c.fillStyle = '#888'; c.strokeStyle = '#333'; c.lineWidth = 1;
+  [0, 40, 60, 100].forEach((v) => {
+    const y = H - 30 - v / 100 * (H - 50);
+    c.setLineDash(v === 60 ? [6, 6] : [2, 4]); c.strokeStyle = v === 60 ? '#ffd60a' : '#333';
+    c.beginPath(); c.moveTo(40, y); c.lineTo(W - 10, y); c.stroke();
+    c.fillText(v, 4, y + 6);
+  });
+  c.setLineDash([]);
+  if (exams.length) {
+    const pts = exams.map((e, i) => [exams.length === 1 ? W / 2 : 50 + i * (W - 70) / (exams.length - 1), H - 30 - (e.correct / e.n) * (H - 50)]);
+    c.strokeStyle = '#4da3ff'; c.lineWidth = 3; c.beginPath();
+    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+    c.fillStyle = '#4da3ff'; pts.forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); });
+  } else { c.fillStyle = '#888'; c.fillText('아직 본 모의고사가 없어요', W / 2 - 100, H / 2); }
+
+  const sub = {};
+  exams.slice().reverse().forEach((e, k) => {
+    const w = Math.pow(0.7, k);
+    for (const s in e.by) { sub[s] = sub[s] || [0, 0]; sub[s][0] += e.by[s][0] * w; sub[s][1] += e.by[s][1] * w; }
+  });
+  const ret = retention(), names = Object.keys(sub);
+  let tc = 0, tn = 0; names.forEach((s) => { tc += sub[s][0]; tn += sub[s][1]; });
+  const all = tn ? tc / tn * 100 : 0;
+  $('pred').innerHTML = names.length ? `<b>예상 점수 (참고용)</b>
+    <p class="big ${all >= 60 ? 'grn' : 'red'}">${Math.round(all)}점</p>
+    <p class="muted">최근 시험일수록 더 크게 반영한 정답률이에요. 문제은행의 난이도와 양에 따라 실제와 차이가 커요.</p>
+    <table><tr><th>과목</th><th>예상</th><th>오답 기억률</th><th>상태</th></tr>${names.sort((a, b) => sub[a][0] / sub[a][1] - sub[b][0] / sub[b][1]).map((s) => {
+      const p = sub[s][0] / sub[s][1] * 100, r = ret[s] ? Math.round(ret[s][0] / ret[s][1] * 100) + '%' : '-';
+      return `<tr><td>${esc(s)}</td><td>${Math.round(p)}%</td><td>${r}</td><td class="${p < 40 ? 'red' : p < 55 ? 'yel' : 'grn'}">${p < 40 ? '과락권' : p < 55 ? '주의' : '양호'}</td></tr>`;
+    }).join('')}</table>` : '<p class="muted">모의고사를 한 번 보면 예상 점수가 나와요.</p>';
+  $('hist').innerHTML = exams.length ? '<b>시험 기록</b>' + exams.slice().reverse().map((e) => {
+    const j = judge(e.by);
+    return `<p class="muted" style="margin-top:8px">${new Date(e.at).toLocaleString('ko-KR')} · ${e.correct}/${e.n} · <b class="${j.pass ? 'grn' : 'red'}">${Math.round(j.pct)}점${j.fail.length ? ' (과락 ' + j.fail.length + ')' : ''}</b></p>`;
+  }).join('') : '';
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) { if (confirm('이 문제를 삭제할까요?')) { jset('rad-bank', getBank().filter((b) => b.id !== del.dataset.del)); drawBank(); } return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick && ex) { ex.ans[ex.i] = +pick.dataset.pick; drawExam(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go && ex) { ex.i = Math.max(0, Math.min(ex.qs.length - 1, +go.dataset.go)); drawExam(); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'addOne') {
+    const c = [0,1,2,3,4].map((i) => $('c' + i).value.trim()), q = $('bQ').value.trim(), ans = +$('bAns').value;
+    if (!q || c.filter(Boolean).length < 2 || !c[ans-1]) { alert('문제, 보기 2개 이상, 정답 보기를 입력해 주세요'); return; }
+    const b = getBank(); b.push({ id: uid(), sub: $('bSub').value, q, c, ans, expl: $('bEx').value.trim() }); jset('rad-bank', b);
+    ['bQ','bEx','c0','c1','c2','c3','c4'].forEach((id) => { $(id).value = ''; }); drawBank();
+  }
+  else if (act === 'parse') {
+    const { out, skipped } = parseBulk($('bulk').value, $('iSub').value);
+    if (!out.length) { $('parseSt').textContent = '변환된 문제가 없어요. 번호, ①~⑤ 보기, 정답 줄 형식을 확인하세요.'; return; }
+    const b = getBank().concat(out); jset('rad-bank', b);
+    const noAns = out.filter((x) => !x.ans).length;
+    $('parseSt').textContent = `${out.length}문제를 넣었어요.${noAns ? ` 정답이 없는 ${noAns}문제는 목록에서 정답을 골라 주세요.` : ''}${skipped ? ` 형식이 맞지 않아 ${skipped}개는 건너뛰었어요.` : ''}`;
+    $('bulk').value = ''; drawBank();
+  }
+  else if (act === 'exStart') exStart();
+  else if (act === 'exSubmit') { if (confirm(`${ex.qs.length - ex.ans.filter(Boolean).length}문제를 아직 안 풀었어요. 제출할까요?`)) submit(); }
+  else if (act === 'exQuit') { if (confirm('그만둘까요? 기록은 저장되지 않아요.')) { clearInterval(ex.tid); ex = null; drawExam(); } }
+  else if (act === 'exAgain') { ex = null; drawExam(); }
+  else if (act === 'bkExp') {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ bank: getBank(), exams: getExams() })], { type: 'application/json' }));
+    const l = document.createElement('a'); l.href = url; l.download = '모의고사-백업.json'; l.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  else if (act === 'bkImp') $('bkF').click();
+});
+document.addEventListener('change', (e) => {
+  const s = e.target.closest('[data-setans]');
+  if (s && s.value) { jset('rad-bank', getBank().map((b) => (b.id === s.dataset.setans ? { ...b, ans: +s.value } : b))); drawBank(); }
+});
+$('ocrF').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) ocr(f); });
+$('lSub').addEventListener('change', drawBank);
+$('bkF').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.bank) || !confirm('현재 문제은행과 시험 기록을 백업 내용으로 바꿀까요?')) return;
+    jset('rad-bank', d.bank); jset('rad-exams', d.exams || []); drawBank();
+  } catch (err) { alert('올바른 백업 파일이 아니에요'); }
+});
+
+/* ---------- 탭 ---------- */
+const TABS = [['bank', '🏦 문제은행', drawBank], ['exam', '⏱ 모의고사', drawExam], ['rec', '📈 기록·예측', drawRec]];
+function openTab(i) {
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === TABS[i][0]));
+  [...$('nav').children].forEach((b, j) => b.classList.toggle('on', i === j));
+  history.replaceState(null, '', '#' + TABS[i][0]);
+  TABS[i][2]();
+}
+TABS.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t[1]; b.onclick = () => openTab(i); $('nav').appendChild(b); });
+fillSel('bSub'); fillSel('iSub'); fillSel('lSub', '전체 과목');
+openTab(Math.max(0, TABS.findIndex((t) => '#' + t[0] === location.hash)));
+</script>
+</body>
+</html>
