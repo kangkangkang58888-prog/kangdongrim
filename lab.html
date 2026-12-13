@@ -5,28 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 <title>영상 원리 실험실 | 강동림 자료실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="kd.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#08080b;color:#f5f5f7;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;max-width:720px;margin:0 auto;padding:18px;line-height:1.6}
-a{color:#4da3ff;text-decoration:none}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;position:sticky;top:0;background:#08080b;z-index:5}
-button{font:inherit;cursor:pointer;padding:8px 14px;border-radius:99px;border:1px solid #333;background:transparent;color:#ccc;font-size:.88rem}
-button.on{background:#4da3ff;border-color:#4da3ff;color:#fff}
-section{display:none}section.on{display:block}
-h2{font-size:1.25rem;margin:8px 0}
-.box{background:#15151b;border-radius:14px;padding:14px;margin:12px 0;white-space:pre-line}
-.muted{color:#999;font-size:.85rem}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
-.row>div{flex:1;min-width:140px;text-align:center;color:#aaa;font-size:.85rem}
-canvas{width:100%;border-radius:12px;background:#000;display:block;image-rendering:pixelated;touch-action:none}
-label{display:block;margin-top:10px}
-input[type=range]{width:100%}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;margin:10px 0}
+p.box{white-space:pre-line;line-height:1.7}
+.row{align-items:flex-start;margin-top:0}
+.row>div{flex:1;min-width:140px;text-align:center;color:var(--sub);font-size:.85rem}
+canvas{width:100%;border-radius:16px;background:#000;display:block;image-rendering:pixelated;touch-action:none;margin-top:6px}
+input[type=range]{padding:0;margin-top:6px}
+label input[type=checkbox]{width:auto;margin:0 8px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 </style>
 </head>
 <body>
-<a href="index.html">← 자료실로</a>
-<nav id="nav"></nav>
+<h1>원리 <em>실험실</em></h1>
+<p class="lead">슬라이더를 움직이면 영상 원리를 실제로 계산해서 보여 줘요.</p>
+<div class="tabs" id="tabs"></div>
 
 <section id="ct"><h2>① CT 영상 재구성</h2>
 <p class="box">CT는 여러 각도에서 X선을 쏴서 얻은 투영 자료(사이노그램)를 수학으로 단면 영상으로 되돌려요.
@@ -43,7 +38,7 @@ k-space 가운데(저주파)는 대조도와 전체 밝기, 바깥(고주파)은
 k-space 그림을 손가락이나 마우스로 문질러 지워 보세요. 위상 인코딩 줄을 줄이면 스캔 시간이 줄지만 영상이 뭉개져요.</p>
 <div class="row"><div>k-space (문질러 지우기)<canvas id="mrK" width="128" height="128"></canvas></div><div>재구성 영상<canvas id="mrI" width="128" height="128"></canvas></div></div>
 <div id="mrC"></div>
-<div class="btns"><button id="mrReset">지운 부분 되돌리기</button></div>
+<div class="btns"><button class="btn" id="mrReset">지운 부분 되돌리기</button></div>
 <p class="box" id="mrN"></p></section>
 
 <section id="mc"><h2>③ 광자 몬테카를로</h2>
@@ -53,7 +48,7 @@ k-space 그림을 손가락이나 마우스로 문질러 지워 보세요. 위�
 <canvas id="mcC" width="340" height="240"></canvas>
 <div id="mcCt"></div>
 <label><input type="checkbox" id="mcG"> 그리드 사용</label>
-<div class="btns"><button id="mcGo">시작 / 정지</button><button id="mcRs">초기화</button></div>
+<div class="btns"><button class="btn pri" id="mcGo">시작 / 정지</button><button class="btn" id="mcRs">초기화</button></div>
 <p class="box" id="mcI"></p></section>
 
 <section id="us"><h2>④ 초음파 파동</h2>
@@ -64,7 +59,7 @@ k-space 그림을 손가락이나 마우스로 문질러 지워 보세요. 위�
 <div class="row"><div>음파 (빨강+ 파랑−)<canvas id="usF" width="128" height="128"></canvas></div><div>에코 영상 (위=얕음, 아래=깊음)<canvas id="usE" width="128" height="320"></canvas></div></div>
 <div id="usC"></div>
 <label><input type="checkbox" id="usT" checked> TGC (깊이에 따른 이득 보정)</label>
-<div class="btns"><button id="usGo">펄스 다시 쏘기</button></div>
+<div class="btns"><button class="btn pri" id="usGo">펄스 다시 쏘기</button></div>
 <p class="box" id="usI"></p></section>
 
 <section id="pt"><h2>⑤ PET 반복 재구성 (MLEM)</h2>
@@ -73,7 +68,7 @@ k-space 그림을 손가락이나 마우스로 문질러 지워 보세요. 위�
 시험 포인트: 계수(카운트)가 적을수록 노이즈 ↑ / 반복 횟수 ↑ → 해상도 ↑, 노이즈 ↑ / 병소 대 배경비로 영상 질을 평가해요.</p>
 <div class="row"><div>참값 (뜨거운 병소 2개 + 차가운 병소 1개)<canvas id="ptT" width="64" height="64"></canvas></div><div>측정 데이터 (사이노그램)<canvas id="ptS" width="64" height="60"></canvas></div><div>MLEM 재구성<canvas id="ptR" width="64" height="64"></canvas></div></div>
 <div id="ptC"></div>
-<div class="btns"><button id="pt1">+1회</button><button id="pt10">+10회</button><button id="ptGo">자동 재생</button><button id="ptNew">새 데이터</button></div>
+<div class="btns"><button class="btn" id="pt1">+1회</button><button class="btn" id="pt10">+10회</button><button class="btn pri" id="ptGo">자동 재생</button><button class="btn" id="ptNew">새 데이터</button></div>
 <p class="box" id="ptI"></p></section>
 
 <p class="muted" style="margin-top:14px">원리를 보여 주는 모식도예요. 수치는 실제 장비 값이 아니에요.</p>
@@ -122,14 +117,14 @@ function fft2(re,im,inv){for(let r=0;r<K;r++)fft(re.subarray(r*K,r*K+K),im.subar
  for(let c=0;c<K;c++){for(let r=0;r<K;r++){cr[r]=re[r*K+c];ci[r]=im[r*K+c];}fft(cr,ci,inv);for(let r=0;r<K;r++){re[r*K+c]=cr[r];im[r*K+c]=ci[r];}}}
 function mrDraw(){
  if(!KR){KR=new Float64Array(K*K);KI=new Float64Array(K*K);for(let j=0;j<K;j++)for(let i=0;i<K;i++)KR[j*K+i]=ph(xy(i,K),xy(j,K));fft2(KR,KI,false);MAXM=Math.hypot(KR[0],KI[0]);}
- const R=v('mrR'),r0=v('mrC'),fr=v('mrL'),half=K/2,lines=Math.max(1,Math.round(fr/100*K));
+ const R=v('mrR'),r0=v('mrZ'),fr=v('mrL'),half=K/2,lines=Math.max(1,Math.round(fr/100*K));
  const mr=new Float64Array(K*K),mi=new Float64Array(K*K),kept=new Uint8Array(K*K);
  for(let j=0;j<K;j++)for(let i=0;i<K;i++){const d=Math.hypot(i-half,j-half);if(brush[j*K+i]&&d<=R&&d>=r0&&Math.abs(j-half)<=lines/2){const s=((j+half)%K)*K+(i+half)%K;mr[s]=KR[s];mi[s]=KI[s];kept[j*K+i]=1;}}
  gray($('mrK'),K,K,(i,j)=>{if(!kept[j*K+i])return 0;const s=((j+half)%K)*K+(i+half)%K;return Math.log(1+Math.hypot(KR[s],KI[s]))/Math.log(1+MAXM)*300;});
  fft2(mr,mi,true);const gain=r0>0?5:1;
  gray($('mrI'),K,K,(i,j,p)=>Math.hypot(mr[p],mi[p])/.5*255*gain);
  $('mrN').textContent=`채운 위상 인코딩 줄 ${lines}/${K}줄 → 스캔 시간 약 ${Math.round(lines/K*100)}%\n`+(r0>0?'중심(저주파)을 지웠어요: 대조도가 사라지고 경계선만 남아요. (밝기를 키워 표시)\n':'')+(R<60?'바깥(고주파)을 지웠어요: 경계가 뭉개지고 해상도가 떨어져요.\n':'')+'k-space 가운데가 대조도, 바깥이 해상도예요.';}
-ctrl('mrC',[['mrR','남길 반경 (작을수록 고주파 제거)',4,91,1,91],['mrC','중심 지움 반경 (저주파 제거)',0,40,1,0],['mrL','채울 줄 비율 (%)',10,100,1,100]],mrDraw);
+ctrl('mrC',[['mrR','남길 반경 (작을수록 고주파 제거)',4,91,1,91],['mrZ','중심 지움 반경 (저주파 제거)',0,40,1,0],['mrL','채울 줄 비율 (%)',10,100,1,100]],mrDraw);
 let mrDown=false;const mrErase=(e)=>{const r=$('mrK').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*K,y=(e.clientY-r.top)/r.height*K;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(i*i+j*j<=36){const a=Math.round(x)+i,b=Math.round(y)+j;if(a>=0&&a<K&&b>=0&&b<K)brush[b*K+a]=0;}mrDraw();};
 $('mrK').addEventListener('pointerdown',(e)=>{mrDown=true;$('mrK').setPointerCapture(e.pointerId);mrErase(e);});
 $('mrK').addEventListener('pointermove',(e)=>{if(mrDown)mrErase(e);});
@@ -215,8 +210,9 @@ $('ptGo').onclick=()=>{pRun=!pRun;if(pRun)ptAuto();};
 /* 탭 */
 ctrl('ctC',[['ctN','촬영 각도 수 (투영 수)',3,180,1,30]],ctDraw);$('ctF').onchange=ctDraw;
 const TABS=[['ct','① CT 재구성',ctDraw],['mr','② MRI k-space',mrDraw],['mc','③ 광자',()=>{mcReset();}],['us','④ 초음파',usReset],['pt','⑤ PET',ptNew]];
-TABS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[1];b.onclick=()=>{mcRun=false;usRun=false;pRun=false;document.querySelectorAll('section').forEach((s)=>s.classList.toggle('on',s.id===t[0]));[...$('nav').children].forEach((x,j)=>x.classList.toggle('on',i===j));history.replaceState(null,'','#'+t[0]);setTimeout(t[2],20);};$('nav').appendChild(b);});
-$('nav').children[Math.max(0,TABS.findIndex((t)=>'#'+t[0]===location.hash))].click();
+TABS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[1];b.onclick=()=>{mcRun=false;usRun=false;pRun=false;document.querySelectorAll('section').forEach((s)=>s.classList.toggle('on',s.id===t[0]));[...$('tabs').children].forEach((x,j)=>x.classList.toggle('on',i===j));history.replaceState(null,'','#'+t[0]);setTimeout(t[2],20);};$('tabs').appendChild(b);});
+$('tabs').children[Math.max(0,TABS.findIndex((t)=>'#'+t[0]===location.hash))].click();
 </script>
+<script src="kd.js"></script>
 </body>
 </html>
