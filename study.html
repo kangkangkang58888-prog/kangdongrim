@@ -5,65 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 <title>공부 기록 | 강동림 자료실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="kd.css">
 <style>
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:#08080b; color:#f5f5f7; font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; max-width:640px; margin:0 auto; padding:18px; line-height:1.6; }
-  a { color:#4da3ff; text-decoration:none; }
-  h1 { font-size:1.6rem; margin:8px 0; }
-  nav { display:flex; gap:6px; flex-wrap:wrap; padding:10px 0; position:sticky; top:0; background:#08080b; z-index:5; }
-  button { font:inherit; cursor:pointer; }
-  nav button, .btn { padding:9px 16px; border-radius:99px; border:1px solid #333; background:transparent; color:#ccc; font-size:.9rem; }
-  nav button.on, .btn.pri { background:#4da3ff; border-color:#4da3ff; color:#fff; }
-  .btn.bad { color:#ff453a; border-color:#5a2a27; }
-  .btn.sm { padding:6px 12px; font-size:.8rem; }
-  section { display:none; }
-  section.on { display:block; }
-  .box { background:#15151b; border-radius:16px; padding:16px; margin:12px 0; }
-  .muted { color:#999; font-size:.85rem; }
-  .grid7 { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:10px; }
-  .wd { text-align:center; color:#888; font-size:.8rem; }
-  .day { aspect-ratio:1; border-radius:12px; border:1px solid #26262e; color:#fff; font-size:.95rem; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; }
-  .day small { font-size:.62rem; color:#cfe6ff; min-height:.8em; }
-  .day.sel { outline:2px solid #fff; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .stats div { background:#15151b; border-radius:14px; padding:12px; text-align:center; }
-  .stats b { display:block; font-size:1.25rem; }
-  .head { display:flex; justify-content:space-between; align-items:center; }
-  input, select, textarea { width:100%; padding:11px 14px; border-radius:12px; border:1px solid #333; background:#0d0d12; color:#fff; font:inherit; margin-top:6px; }
-  textarea { min-height:70px; resize:vertical; }
-  label { display:block; margin-top:12px; color:#aaa; font-size:.88rem; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .note { border-top:1px solid #26262e; padding:14px 0; }
-  .note:first-child { border-top:0; }
-  .tag { display:inline-block; font-size:.74rem; padding:3px 10px; border-radius:99px; background:#1f2a3a; color:#8ec5ff; margin-right:6px; }
-  .tag.c { background:#33202a; color:#ff9db3; }
-  .card { background:#15151b; border-radius:20px; padding:26px; min-height:200px; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:12px; white-space:pre-wrap; font-size:1.2rem; }
-  .rate { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
-  .rate button { padding:12px 4px; border-radius:14px; border:0; color:#fff; font-weight:700; }
-  .rate small { display:block; font-weight:400; opacity:.85; }
-  .bar { height:8px; border-radius:99px; background:#26262e; overflow:hidden; margin-top:4px; }
-  .bar i { display:block; height:100%; background:#4da3ff; }
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.wd{text-align:center;color:var(--sub);font-size:.8rem}
+.day{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);color:var(--text);font-size:.95rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;background:transparent}
+.day small{font-size:.62rem;font-weight:400;color:#cfe6ff;min-height:.8em}
+.day.sel{outline:2px solid #fff}
+.note{border-top:1px solid var(--line);padding:16px 0}
+.note:first-child{border-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px;min-height:220px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:12px;white-space:pre-wrap;font-size:1.2rem;font-weight:700}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rate button{padding:13px 4px;border-radius:16px;border:0;color:#fff;font-weight:800}
+.rate small{display:block;font-weight:400;opacity:.85}
 </style>
 </head>
 <body>
-<a href="index.html">← 자료실로</a>
-<h1>공부 기록</h1>
-<nav id="nav"></nav>
+<h1>공부 <em>기록</em></h1>
+<p class="lead">달력, 오답노트, 복습을 한곳에서 관리해요.</p>
+<div class="tabs" id="tabs"></div>
 
 <section id="cal">
   <div class="stats" id="stats"></div>
   <div class="box">
     <div class="head">
-      <button class="btn sm" data-act="prev">◀</button>
+      <button class="btn sm" data-act="prev" aria-label="이전 달">◀</button>
       <b id="ymT"></b>
-      <button class="btn sm" data-act="next">▶</button>
+      <button class="btn sm" data-act="next" aria-label="다음 달">▶</button>
     </div>
     <div class="grid7" id="grid"></div>
   </div>
   <div class="box" id="detail"></div>
   <div class="box">
     <label>하루 목표 (시간)<input type="number" id="goal" min="0.5" max="16" step="0.5"></label>
-    <p class="muted">달력의 색은 목표에 가까울수록 진해져요. 타이머를 초기화해도 기록은 지워지지 않아요.</p>
+    <p class="muted" style="margin-top:8px">목표에 가까울수록 달력 색이 진해져요. 타이머를 초기화해도 기록은 지워지지 않아요.</p>
   </div>
 </section>
 
@@ -74,7 +50,7 @@
     <label>원인<select id="nCause"></select></label>
     <label>문제 / 헷갈린 부분<textarea id="nQ"></textarea></label>
     <label>정답 / 해설<textarea id="nA"></textarea></label>
-    <div class="row"><button class="btn pri" data-act="addNote">추가 (자동으로 복습 카드가 돼요)</button></div>
+    <div class="row"><button class="btn pri" data-act="addNote">추가하면 복습 카드가 돼요</button></div>
   </div>
   <div class="box" id="weak"></div>
   <div class="row">
@@ -111,7 +87,7 @@ const SUBJ = ['의료관계법규','방사선물리','전기전자개론','의�
 const CAUSE = ['개념 부족','암기 실패','실수','문제 이해 못함'];
 const fill = (id, list, all) => { $(id).innerHTML = (all ? `<option value="">${all}</option>` : '') + list.map((x) => `<option>${esc(x)}</option>`).join(''); };
 
-/* ---------- 공부시간 (타이머 기록을 안전하게 보관) ---------- */
+/* ---------- 공부시간 ---------- */
 function study() {
   const keep = jget('rad-study-keep', {}), live = jget('rad-study', {});
   let ch = false;
@@ -129,7 +105,7 @@ function setDay(k, sec) {
 let ym = new Date(); ym.setDate(1);
 let sel = dkey(new Date());
 function drawCal() {
-  const st = study(), goal = (jget('rad-goal', 3)) * 3600;
+  const st = study(), goal = jget('rad-goal', 3) * 3600;
   const y = ym.getFullYear(), m = ym.getMonth();
   $('ymT').textContent = `${y}년 ${m+1}월`;
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m+1, 0).getDate();
@@ -166,13 +142,13 @@ function drawNotes() {
   notes.forEach((n) => { bySub[n.sub] = (bySub[n.sub] || 0) + 1; });
   const rank = Object.entries(bySub).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const max = rank.length ? rank[0][1] : 1;
-  $('weak').innerHTML = rank.length ? '<b>약점 과목 TOP 5</b>' + rank.map(([s, c]) => `<p class="muted" style="margin-top:8px">${esc(s)} · ${c}문제</p><div class="bar"><i style="width:${c/max*100}%"></i></div>`).join('') : '<p class="muted">아직 오답이 없어요. 위에서 추가해 보세요.</p>';
+  $('weak').innerHTML = rank.length ? '<b>약점 과목 TOP 5</b>' + rank.map(([s, c]) => `<p class="muted" style="margin-top:10px">${esc(s)} · ${c}문제</p><div class="bar"><i style="width:${c/max*100}%"></i></div>`).join('') : '<p class="muted">아직 오답이 없어요. 위에서 첫 문제를 추가해 보세요.</p>';
   $('noteList').innerHTML = list.length ? list.map((n) => `<div class="note">
     <span class="tag">${esc(n.sub)}</span><span class="tag c">${esc(n.cause)}</span>
-    <p style="margin-top:8px;white-space:pre-wrap">${esc(n.q)}</p>
-    <p class="muted" style="white-space:pre-wrap">정답: ${esc(n.a)}</p>
+    <p style="margin-top:10px;white-space:pre-wrap">${esc(n.q)}</p>
+    <p class="muted" style="white-space:pre-wrap;margin-top:6px">정답: ${esc(n.a)}</p>
     <p class="muted">${n.reps ? `복습 ${n.reps}회 · 다음 ${new Date(n.due).toLocaleDateString('ko-KR')}` : '아직 복습 전'}</p>
-    <button class="btn bad sm" data-del="${n.id}" style="margin-top:8px">삭제</button></div>`).join('') : '<p class="muted">조건에 맞는 오답이 없어요.</p>';
+    <button class="btn bad sm" data-del="${n.id}" style="margin-top:10px">삭제</button></div>`).join('') : '<p class="muted">조건에 맞는 오답이 없어요.</p>';
 }
 
 /* ---------- FSRS 간격 반복 ---------- */
@@ -196,12 +172,12 @@ let show = false;
 const dueList = () => getNotes().filter((n) => !n.due || n.due <= Date.now()).sort((a, b) => (a.due || 0) - (b.due || 0));
 function drawRev() {
   const due = dueList(), log = jget('rad-revlog', {})[dkey(new Date())] || 0;
-  $('revInfo').textContent = `오늘 복습할 카드 ${due.length}장 · 완료 ${log}장`;
+  $('revInfo').textContent = `오늘 복습 ${due.length}장 · 완료 ${log}장`;
   const c = due[0];
-  if (!c) { $('revBody').innerHTML = '<div class="card">오늘 복습할 카드를 모두 끝냈어요 🎉<span class="muted">틀린 문제를 오답노트에 추가하면 여기에 나와요.</span></div>'; return; }
+  if (!c) { $('revBody').innerHTML = '<div class="card">오늘 복습을 모두 끝냈어요 🎉<span class="muted" style="font-weight:400">틀린 문제를 오답노트에 추가하면 여기에 나와요.</span></div>'; return; }
   const now = Date.now();
   const lab = (g) => { const x = sched(c, g, now); return g === 1 ? '10분' : x.days + '일'; };
-  $('revBody').innerHTML = `<div class="card"><span class="muted">${esc(c.sub)} · ${esc(c.cause)}</span>${esc(c.q)}${show ? `<hr style="border-color:#333;width:100%"><b style="color:#7cffb0">${esc(c.a)}</b>` : ''}</div>
+  $('revBody').innerHTML = `<div class="card"><span class="muted">${esc(c.sub)} · ${esc(c.cause)}</span>${esc(c.q)}${show ? `<hr style="border:0;border-top:1px solid var(--line);width:100%"><b style="color:var(--ok)">${esc(c.a)}</b>` : ''}</div>
     <div class="row" style="justify-content:center"><button class="btn sm" data-act="speak">🔊 읽어 주기</button></div>
     ${show ? `<div class="rate">
       <button style="background:#ff453a" data-g="1">다시<small>${lab(1)}</small></button>
@@ -218,7 +194,7 @@ function rate(g) {
   saveNotes(notes);
   const log = jget('rad-revlog', {}), k = dkey(new Date());
   log[k] = (log[k] || 0) + 1; jset('rad-revlog', log);
-  show = false; drawRev(); refreshNav();
+  show = false; drawRev(); refreshTabs();
 }
 
 /* ---------- 이벤트 ---------- */
@@ -229,7 +205,7 @@ document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-g]');
   if (g) { rate(+g.dataset.g); return; }
   const del = e.target.closest('[data-del]');
-  if (del) { if (confirm('이 오답을 삭제할까요?')) { saveNotes(getNotes().filter((n) => n.id !== del.dataset.del)); drawNotes(); refreshNav(); } return; }
+  if (del) { if (confirm('이 오답을 삭제할까요?')) { saveNotes(getNotes().filter((n) => n.id !== del.dataset.del)); drawNotes(); refreshTabs(); } return; }
   const a = e.target.closest('[data-act]');
   if (!a) return;
   const act = a.dataset.act;
@@ -240,7 +216,7 @@ document.addEventListener('click', (e) => {
     if (!q || !ans) { alert('문제와 정답을 모두 적어 주세요'); return; }
     const n = getNotes();
     n.push({ id: uid(), sub: $('nSub').value, cause: $('nCause').value, q, a: ans, at: Date.now(), due: 0 });
-    saveNotes(n); $('nQ').value = ''; $('nA').value = ''; drawNotes(); refreshNav();
+    saveNotes(n); $('nQ').value = ''; $('nA').value = ''; drawNotes(); refreshTabs();
   }
   else if (act === 'reveal') { show = true; drawRev(); }
   else if (act === 'speak') {
@@ -277,25 +253,26 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) draw
 
 /* ---------- 탭 ---------- */
 const TABS = [['cal', '📅 달력', drawCal], ['notes', '📝 오답노트', drawNotes], ['rev', '🧠 복습', drawRev]];
-function refreshNav() {
-  [...$('nav').children].forEach((b, i) => { b.textContent = i === 2 ? `🧠 복습 (${dueList().length})` : TABS[i][1]; });
+function refreshTabs() {
+  [...$('tabs').children].forEach((b, i) => { b.textContent = i === 2 ? `🧠 복습 (${dueList().length})` : TABS[i][1]; });
 }
 function openTab(i) {
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === TABS[i][0]));
-  [...$('nav').children].forEach((b, j) => b.classList.toggle('on', i === j));
+  [...$('tabs').children].forEach((b, j) => b.classList.toggle('on', i === j));
   history.replaceState(null, '', '#' + TABS[i][0]);
   TABS[i][2]();
 }
 function init() {
-  $('nav').innerHTML = '';
-  TABS.forEach((t, i) => { const b = document.createElement('button'); b.onclick = () => openTab(i); $('nav').appendChild(b); });
+  $('tabs').innerHTML = '';
+  TABS.forEach((t, i) => { const b = document.createElement('button'); b.onclick = () => openTab(i); $('tabs').appendChild(b); });
   fill('nSub', SUBJ); fill('nCause', CAUSE); fill('fSub', SUBJ, '전체 과목'); fill('fCause', CAUSE, '전체 원인');
-  refreshNav();
+  refreshTabs();
   openTab(Math.max(0, TABS.findIndex((t) => '#' + t[0] === location.hash)));
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   if ('Notification' in window && Notification.permission === 'granted' && dueList().length) new Notification('복습할 카드가 ' + dueList().length + '장 있어요');
 }
 init();
 </script>
+<script src="kd.js"></script>
 </body>
 </html>
