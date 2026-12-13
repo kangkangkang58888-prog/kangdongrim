@@ -5,55 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 <title>모의고사 | 강동림 자료실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="kd.css">
 <style>
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:#08080b; color:#f5f5f7; font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; max-width:640px; margin:0 auto; padding:18px; line-height:1.6; }
-  a { color:#4da3ff; text-decoration:none; }
-  h1 { font-size:1.6rem; margin:8px 0; }
-  nav { display:flex; gap:6px; flex-wrap:wrap; padding:10px 0; position:sticky; top:0; background:#08080b; z-index:5; }
-  button { font:inherit; cursor:pointer; }
-  nav button, .btn { padding:9px 16px; border-radius:99px; border:1px solid #333; background:transparent; color:#ccc; font-size:.9rem; }
-  nav button.on, .btn.pri { background:#4da3ff; border-color:#4da3ff; color:#fff; }
-  .btn.bad { color:#ff453a; border-color:#5a2a27; }
-  .btn.sm { padding:6px 12px; font-size:.8rem; }
-  section { display:none; }
-  section.on { display:block; }
-  .box { background:#15151b; border-radius:16px; padding:16px; margin:12px 0; }
-  .muted { color:#999; font-size:.85rem; }
-  input, select, textarea { width:100%; padding:11px 14px; border-radius:12px; border:1px solid #333; background:#0d0d12; color:#fff; font:inherit; margin-top:6px; }
-  textarea { min-height:80px; resize:vertical; }
-  label { display:block; margin-top:12px; color:#aaa; font-size:.88rem; }
-  .chk { display:flex; gap:8px; align-items:center; margin:6px 0; color:#ddd; }
-  .chk input { width:auto; margin:0; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .tag { display:inline-block; font-size:.74rem; padding:3px 10px; border-radius:99px; background:#1f2a3a; color:#8ec5ff; margin-right:6px; }
-  .item { border-top:1px solid #26262e; padding:12px 0; }
-  .item:first-child { border-top:0; }
-  .q { font-size:1.1rem; white-space:pre-wrap; margin:12px 0; }
-  .ch { display:block; width:100%; text-align:left; padding:13px 15px; margin-top:8px; border-radius:14px; border:1px solid #333; background:#0d0d12; color:#fff; }
-  .ch.on { border-color:#4da3ff; background:#13294a; }
-  .ch.ok { border-color:#30d158; background:#0f2d1b; }
-  .ch.no { border-color:#ff453a; background:#321412; }
-  .nums { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px; }
-  .nums button { width:34px; height:34px; border-radius:10px; border:1px solid #333; background:transparent; color:#aaa; font-size:.8rem; }
-  .nums button.did { background:#1f3b63; color:#fff; border-color:#2f5a96; }
-  .nums button.cur { outline:2px solid #fff; }
-  .bar { height:8px; border-radius:99px; background:#26262e; overflow:hidden; margin-top:4px; }
-  .bar i { display:block; height:100%; background:#4da3ff; }
-  .bar.r i { background:#ff453a; }
-  .big { font-size:2.4rem; font-weight:800; }
-  .red { color:#ff6b61; } .grn { color:#4cd97b; } .yel { color:#ffd60a; }
-  canvas { width:100%; border-radius:12px; background:#0d0d12; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  td, th { padding:8px 4px; border-top:1px solid #26262e; text-align:center; }
-  td:first-child, th:first-child { text-align:left; }
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0;color:var(--text);font-weight:500}
+.chk input{width:auto;margin:0}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-child{border-top:0}
+.q{font-size:1.1rem;white-space:pre-wrap;margin:14px 0;font-weight:600}
+.ch{display:block;width:100%;text-align:left;padding:14px 16px;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.ch.on{border-color:var(--accent);background:#13294a}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.nums button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:.8rem}
+.nums button.did{background:#1f3b63;color:#fff;border-color:#2f5a96}
+.nums button.cur{outline:2px solid #fff}
+.bar.r>i{background:var(--bad)}
+.red{color:#ff6b61}.grn{color:#4cd97b}.yel{color:var(--warn)}
+canvas{width:100%;border-radius:16px;background:var(--bg);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+td,th{padding:9px 4px;border-top:1px solid var(--line);text-align:center}
+td:first-child,th:first-child{text-align:left}
 </style>
 </head>
 <body>
-<a href="index.html">← 자료실로</a>
-<h1>모의고사</h1>
-<nav id="nav"></nav>
+<h1>모의 <em>고사</em></h1>
+<p class="lead">문제은행에 문제를 넣고, 시간을 재며 풀고, 과락과 합격 가능성을 확인해요.</p>
+<div class="tabs" id="tabs"></div>
 
 <section id="bank">
   <div class="box">
@@ -70,19 +47,19 @@
     <b>한꺼번에 넣기 (붙여넣기 · 사진 OCR)</b>
     <label>과목<select id="iSub"></select></label>
     <label>사진 / 캡처 이미지에서 글자 읽기<input type="file" id="ocrF" accept="image/*" multiple></label>
-    <p class="muted" id="ocrSt">이미지만 읽을 수 있어요. PDF는 캡처해서 올리세요. 읽은 글은 틀릴 수 있으니 아래에서 꼭 고치세요.</p>
+    <p class="muted" id="ocrSt" style="margin-top:8px">이미지만 읽을 수 있어요. PDF는 캡처해서 올리세요. 읽은 글은 틀릴 수 있으니 아래에서 꼭 고치세요.</p>
     <label>문제 글 (아래 형식)<textarea id="bulk" style="min-height:180px" placeholder="1. 문제&#10;① 보기&#10;② 보기&#10;③ 보기&#10;④ 보기&#10;⑤ 보기&#10;정답: 3&#10;해설: ..."></textarea></label>
     <div class="row"><button class="btn pri" data-act="parse">문제로 변환</button></div>
-    <p class="muted" id="parseSt"></p>
+    <p class="muted" id="parseSt" style="margin-top:8px"></p>
   </div>
-  <div class="row"><select id="lSub" style="flex:1"></select><button class="btn sm" data-act="bkExp">백업 받기</button><button class="btn sm" data-act="bkImp">백업 불러오기</button><input type="file" id="bkF" accept=".json" hidden></div>
+  <div class="row"><select id="lSub" style="flex:1;margin-top:0"></select><button class="btn sm" data-act="bkExp">백업 받기</button><button class="btn sm" data-act="bkImp">백업 불러오기</button><input type="file" id="bkF" accept=".json" hidden></div>
   <div class="box" id="bankList"></div>
 </section>
 
 <section id="exam"><div id="exBody"></div></section>
 
 <section id="rec">
-  <div class="box"><b>점수 변화</b><canvas id="chart" width="600" height="260"></canvas><p class="muted">점선은 합격선 60%예요.</p></div>
+  <div class="box"><b>점수 변화</b><canvas id="chart" width="600" height="260"></canvas><p class="muted" style="margin-top:8px">점선은 합격선 60%예요.</p></div>
   <div class="box" id="pred"></div>
   <div class="box" id="hist"></div>
 </section>
@@ -156,9 +133,9 @@ function drawBank() {
   const sum = Object.entries(cnt).map(([s, n]) => `${esc(s)} ${n}`).join(' · ');
   $('bankList').innerHTML = `<p class="muted">전체 ${all.length}문제${sum ? ' · ' + sum : ''}</p>` + (list.length ? list.map((b) => `<div class="item">
     <span class="tag">${esc(b.sub)}</span>${b.ans ? `<span class="muted">정답 ${CIRC[b.ans-1]}</span>` : `<span class="red">⚠ 정답 없음</span> <select data-setans="${b.id}" style="width:auto;padding:4px 8px"><option value="">정답 선택</option>${b.c.map((x, i) => x ? `<option value="${i+1}">${CIRC[i]}</option>` : '').join('')}</select>`}
-    <p style="margin-top:6px;white-space:pre-wrap">${esc(b.q)}</p>
+    <p style="margin-top:8px;white-space:pre-wrap">${esc(b.q)}</p>
     <p class="muted">${b.c.map((x, i) => x ? CIRC[i] + ' ' + esc(x) : '').filter(Boolean).join(' · ')}</p>
-    <button class="btn bad sm" data-del="${b.id}" style="margin-top:6px">삭제</button></div>`).join('') : '<p class="muted">문제가 없어요.</p>');
+    <button class="btn bad sm" data-del="${b.id}" style="margin-top:8px">삭제</button></div>`).join('') : '<p class="muted">문제가 없어요. 위에서 첫 문제를 추가해 보세요.</p>');
 }
 
 /* ---------- 모의고사 ---------- */
@@ -170,7 +147,7 @@ function drawExam() {
     bank.forEach((b) => { cnt[b.sub] = (cnt[b.sub] || 0) + 1; });
     const subs = SUBJ.filter((s) => cnt[s]);
     box.innerHTML = `<div class="box"><b>모의고사 설정</b><p class="muted">정답이 입력된 문제 ${bank.length}개</p>
-      <div id="exSubs">${subs.map((s) => `<label class="chk"><input type="checkbox" value="${esc(s)}" checked> ${esc(s)} (${cnt[s]})</label>`).join('') || '<p class="muted">문제은행에 문제를 먼저 넣어 주세요.</p>'}</div>
+      <div id="exSubs" style="margin-top:8px">${subs.map((s) => `<label class="chk"><input type="checkbox" value="${esc(s)}" checked> ${esc(s)} (${cnt[s]})</label>`).join('') || '<p class="muted">문제은행에 문제를 먼저 넣어 주세요.</p>'}</div>
       <label>문제 수<input type="number" id="exN" value="20" min="1" max="300"></label>
       <label>제한 시간 (분)<input type="number" id="exM" value="30" min="1" max="300"></label>
       <div class="row"><button class="btn pri" data-act="exStart">시작</button></div></div>`;
@@ -238,16 +215,16 @@ function drawResult() {
   const r = ex.rec, j = judge(r.by);
   const rows = Object.entries(r.by).map(([s, [c, n]]) => {
     const p = n ? c / n * 100 : 0;
-    return `<p style="margin-top:10px">${esc(s)} <b class="${p < 40 ? 'red' : ''}">${c}/${n} (${Math.round(p)}%)${p < 40 ? ' 과락' : ''}</b></p><div class="bar ${p < 40 ? 'r' : ''}"><i style="width:${p}%"></i></div>`;
+    return `<p style="margin-top:12px">${esc(s)} <b class="${p < 40 ? 'red' : ''}">${c}/${n} (${Math.round(p)}%)${p < 40 ? ' 과락' : ''}</b></p><div class="bar ${p < 40 ? 'r' : ''}"><i style="width:${p}%"></i></div>`;
   }).join('');
   $('exBody').innerHTML = `<div class="box">
     <p class="muted">결과 · 걸린 시간 ${mmss(r.sec)}</p>
     <p class="big ${j.pass ? 'grn' : 'red'}">${Math.round(j.pct)}점</p>
     <p>${r.correct} / ${r.n} 정답 · ${j.pass ? '합격선을 넘었어요' : j.fail.length ? '과락 과목이 있어요: ' + esc(j.fail.join(', ')) : '합격선(60%)에 못 미쳤어요'}</p>
     ${rows}
-    <p class="muted" style="margin-top:12px">틀린 ${ex.wrong.length}문제 중 ${ex.added}개를 오답노트에 새로 넣었어요. 공부 기록 페이지의 복습 탭에서 풀 수 있어요.</p>
+    <p class="muted" style="margin-top:14px">틀린 ${ex.wrong.length}문제 중 ${ex.added}개를 오답노트에 새로 넣었어요. 공부 기록의 복습 탭에서 풀 수 있어요.</p>
     <div class="row"><button class="btn pri" data-act="exAgain">다시 설정하기</button><a class="btn" href="study.html#rev">복습하러 가기</a></div></div>
-    ${ex.wrong.length ? '<div class="box"><b>틀린 문제</b>' + ex.wrong.map((i) => { const b = ex.qs[i]; return `<div class="item"><span class="tag">${esc(b.sub)}</span><p style="white-space:pre-wrap;margin-top:6px">${esc(b.q)}</p>
+    ${ex.wrong.length ? '<div class="box"><b>틀린 문제</b>' + ex.wrong.map((i) => { const b = ex.qs[i]; return `<div class="item"><span class="tag">${esc(b.sub)}</span><p style="white-space:pre-wrap;margin-top:8px">${esc(b.q)}</p>
       <p class="muted">내 답 ${ex.ans[i] ? CIRC[ex.ans[i]-1] : '(안 품)'} · 정답 <b class="grn">${CIRC[b.ans-1]} ${esc(b.c[b.ans-1])}</b></p>${b.expl ? `<p class="muted">${esc(b.expl)}</p>` : ''}</div>`; }).join('') + '</div>' : ''}`;
 }
 
@@ -265,7 +242,7 @@ function drawRec() {
   const exams = getExams();
   const cv = $('chart'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
   c.clearRect(0, 0, W, H);
-  c.font = '18px sans-serif'; c.fillStyle = '#888'; c.strokeStyle = '#333'; c.lineWidth = 1;
+  c.font = '18px sans-serif'; c.fillStyle = '#888'; c.lineWidth = 1;
   [0, 40, 60, 100].forEach((v) => {
     const y = H - 30 - v / 100 * (H - 50);
     c.setLineDash(v === 60 ? [6, 6] : [2, 4]); c.strokeStyle = v === 60 ? '#ffd60a' : '#333';
@@ -357,13 +334,14 @@ $('bkF').addEventListener('change', async (e) => {
 const TABS = [['bank', '🏦 문제은행', drawBank], ['exam', '⏱ 모의고사', drawExam], ['rec', '📈 기록·예측', drawRec]];
 function openTab(i) {
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === TABS[i][0]));
-  [...$('nav').children].forEach((b, j) => b.classList.toggle('on', i === j));
+  [...$('tabs').children].forEach((b, j) => b.classList.toggle('on', i === j));
   history.replaceState(null, '', '#' + TABS[i][0]);
   TABS[i][2]();
 }
-TABS.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t[1]; b.onclick = () => openTab(i); $('nav').appendChild(b); });
+TABS.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t[1]; b.onclick = () => openTab(i); $('tabs').appendChild(b); });
 fillSel('bSub'); fillSel('iSub'); fillSel('lSub', '전체 과목');
 openTab(Math.max(0, TABS.findIndex((t) => '#' + t[0] === location.hash)));
 </script>
+<script src="kd.js"></script>
 </body>
 </html>
