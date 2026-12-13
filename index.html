@@ -214,6 +214,16 @@
     </div>
   </div>
 
+  <div class="qr hidden" id="login">
+    <form class="box form" id="loginForm" style="width:min(320px,90vw)">
+      <b>관리자 로그인</b>
+      <label class="field"><span>이메일</span><input id="lgEmail" type="email" required autocomplete="username"></label>
+      <label class="field"><span>비밀번호</span><input id="lgPw" type="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary">로그인</button>
+      <button type="button" class="btn btn-ghost" id="lgClose">닫기</button>
+    </form>
+  </div>
+
   <footer>
     <div class="tools">
       <button class="btn btn-ghost btn-sm" id="fsMinus">글자 −</button>
@@ -222,8 +232,10 @@
       <button class="btn btn-ghost btn-sm" id="bkImport">백업 불러오기</button>
       <button class="btn btn-ghost btn-sm" id="qrBtn">QR 공유</button>
       <input type="file" id="bkFile" accept=".json" hidden>
+      <button class="btn btn-ghost btn-sm" id="loginBtn">관리자 로그인</button>
+      <button class="btn btn-ghost btn-sm" id="upBtn">이 기기 글 올리기</button>
     </div>
-    <p>체크 상태와 게시물은 이 브라우저에만 저장됩니다 · 강동림 자료실</p>
+    <p>게시물과 첨부 파일은 서버에, 카드·메모·공부 시간은 이 브라우저에 저장됩니다 · 강동림 자료실</p>
   </footer>
 
   <script>
@@ -377,9 +389,80 @@
       let fc = { id: '', list: [], i: 0, flip: false };
       let ed = null;
 
+      // ---------- 클라우드 저장 (Supabase) ----------
+      const SB_URL = 'https://qwktwphewbuptsrsuyau.supabase.co';
+      const SB_KEY = 'sb_publishable_aoeOjpzhcexMUiQgbZd48A_nUnLaayX';
+      let session = jget('rad-session', null);
+      const saveSession = (d) => {
+        session = d && { access: d.access_token, refresh: d.refresh_token, exp: Date.now() + (d.expires_in - 60) * 1000 };
+        localStorage.setItem('rad-session', JSON.stringify(session));
+        paintLogin();
+      };
+      const paintLogin = () => { $('loginBtn').textContent = session ? '로그아웃' : '관리자 로그인'; };
+      async function authCall(type, body) {
+        const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=${type}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error('로그인 실패');
+        saveSession(await r.json());
+      }
+      async function sb(path, opt = {}) {
+        if (session && Date.now() > session.exp) {
+          try { await authCall('refresh_token', { refresh_token: session.refresh }); } catch (e) { saveSession(null); }
+        }
+        const headers = { apikey: SB_KEY, ...(session ? { Authorization: `Bearer ${session.access}` } : {}), ...opt.headers };
+        const r = await fetch(SB_URL + path, { ...opt, headers, cache: 'no-store' });
+        if (!r.ok) throw new Error(`서버 오류 ${r.status}: ${(await r.text()).slice(0, 120)}`);
+        return r;
+      }
+      const needLogin = () => {
+        if (session) return false;
+        toast('관리자 로그인이 필요해요');
+        $('login').classList.remove('hidden');
+        return true;
+      };
+      const fileUrl = (f) => `${SB_URL}/storage/v1/object/public/files/${f.path}`;
+      async function cloudPosts() {
+        try {
+          const rows = await (await sb('/rest/v1/posts?select=data')).json();
+          const list = rows.map((x) => x.data);
+          try { localStorage.setItem('rad-cache', JSON.stringify(list)); } catch (e) {}
+          return list;
+        } catch (e) {
+          toast('서버에 연결하지 못했어요');
+          return jget('rad-cache', []);
+        }
+      }
+      const cloudSave = (p) => sb('/rest/v1/posts', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ id: p.id, data: p, updated_at: new Date().toISOString() }) });
+      async function cloudUpload(postId, f, name) {
+        if (f.size > 50 * 1048576) throw new Error('파일 하나는 50MB까지예요');
+        const id = uid();
+        const ext = (name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase();
+        const path = `${postId}/${id}${ext}`;
+        await sb(`/storage/v1/object/files/${path}`, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f });
+        return { id, name, type: f.type || '', size: f.size, path };
+      }
+      const cloudRemove = (f) => sb(`/storage/v1/object/files/${f.path}`, { method: 'DELETE' });
+      async function cloudDelete(p) {
+        for (const f of p.files || []) await cloudRemove(f);
+        await sb(`/rest/v1/posts?id=eq.${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+      }
+      async function uploadLocal() {
+        if (needLogin()) return;
+        const have = new Set((await cloudPosts()).map((p) => p.id));
+        const local = (await dbAll('posts')).filter((p) => !have.has(p.id));
+        if (!local.length) { toast('올릴 글이 없어요'); return; }
+        if (!confirm(`이 기기의 글 ${local.length}개를 서버에 올릴까요? 누구나 볼 수 있게 돼요.`)) return;
+        for (const p of local) {
+          const files = [];
+          for (const f of await dbGetFiles(p.id)) files.push(await cloudUpload(p.id, f.blob, f.name));
+          await cloudSave({ ...p, files, fileCount: files.length });
+        }
+        toast(`${local.length}개를 올렸어요`);
+        await render();
+      }
+
       const revokeUrls = () => { viewUrls.forEach((u) => URL.revokeObjectURL(u)); viewUrls = []; };
       const loadData = async () => {
-        posts = (await dbAll('posts')).sort((a, b) => b.createdAt - a.createdAt);
+        posts = (await cloudPosts()).sort((a, b) => b.createdAt - a.createdAt);
         cards = await dbAll('cards');
       };
       const stats = (ps) => {
@@ -690,15 +773,14 @@
         const p = posts.find((x) => x.id === id);
         if (!p) return viewNotFound();
         const s = SUB[p.subjectId];
-        const files = await dbGetFiles(id);
+        const files = p.files || [];
         const filesHtml = files.length ? files.map((f) => {
-          const url = URL.createObjectURL(f.blob);
-          viewUrls.push(url);
+          const url = fileUrl(f);
           const preview = f.type.startsWith('image/') ? `<img class="preview-img" src="${url}" alt="">`
             : f.type === 'application/pdf' ? `<iframe class="preview-pdf" src="${url}"></iframe>` : '';
           return `<div class="file"><div class="file-row">
             <div><b>${esc(f.name)}</b><small>${fmtSize(f.size)}</small></div>
-            <a class="btn btn-ghost btn-sm" href="${url}" download="${esc(f.name)}">다운로드</a></div>${preview}</div>`;
+            <a class="btn btn-ghost btn-sm" href="${url}?download=${enc(f.name)}">다운로드</a></div>${preview}</div>`;
         }).join('') : '<p class="muted">첨부된 파일이 없어요.</p>';
 
         return `
@@ -730,7 +812,7 @@
         const post = posts.find((p) => p.id === editId) || null;
         ed = {
           post,
-          existing: post ? await dbGetFiles(post.id) : [],
+          existing: post?.files || [],
           removed: new Set(),
           pending: [],
           sid: post?.subjectId || subjectId || SUBJECTS[0].id,
@@ -750,7 +832,7 @@
             <label class="field"><span>자료 링크 (선택)</span><input id="fLink" type="text" value="${esc(post?.link || '')}" placeholder="구글 드라이브 공유 링크"></label>
             <label class="field"><span>내용</span><textarea id="fBody" rows="7">${esc(post?.body || '')}</textarea></label>
             <div class="field">
-              <span>첨부 파일 (이 브라우저에만 저장돼요)</span>
+              <span>첨부 파일 (서버에 저장 · 누구나 볼 수 있어요 · 파일당 50MB)</span>
               <label class="dropzone" id="dropzone">
                 <input type="file" id="fFile" multiple hidden>
                 <b>파일을 끌어다 놓거나 클릭해서 선택</b>
@@ -807,12 +889,22 @@
           link: normLink($('fLink').value),
           body: $('fBody').value.trim()
         });
-        for (const id of ed.removed) await dbDel('files', id);
-        for (const f of ed.pending) await dbPut('files', { id: uid(), postId: post.id, name: f.name, type: f.type, size: f.size, blob: f });
-        post.fileCount = ed.existing.length - ed.removed.size + ed.pending.length;
-        await dbPut('posts', post);
-        toast('저장했어요');
-        location.hash = `#/post/${post.id}`;
+        if (needLogin()) return;
+        $('saveBtn').disabled = true;
+        toast('올리는 중이에요…');
+        try {
+          const files = ed.existing.filter((f) => !ed.removed.has(f.id));
+          for (const f of ed.pending) files.push(await cloudUpload(post.id, f, f.name));
+          post.files = files;
+          post.fileCount = files.length;
+          await cloudSave(post);
+          for (const f of ed.existing.filter((x) => ed.removed.has(x.id))) await cloudRemove(f);
+          toast('저장했어요');
+          location.hash = `#/post/${post.id}`;
+        } catch (e) {
+          $('saveBtn').disabled = false;
+          alert('저장하지 못했어요. ' + e.message);
+        }
       }
 
       // ---------- 검색 / 404 ----------
@@ -869,14 +961,14 @@
 
         if ((el = hit('[data-fav]'))) {
           const p = posts.find((x) => x.id === el.dataset.fav);
-          if (p) { p.fav = !p.fav; await dbPut('posts', p); await render(); }
+          if (p && !needLogin()) { p.fav = !p.fav; await cloudSave(p); await render(); }
         } else if ((el = hit('[data-done]'))) {
           const p = posts.find((x) => x.id === el.dataset.done);
-          if (p) { p.done = !p.done; await dbPut('posts', p); await render(); }
+          if (p && !needLogin()) { p.done = !p.done; await cloudSave(p); await render(); }
         } else if ((el = hit('[data-delete]'))) {
           const p = posts.find((x) => x.id === el.dataset.delete);
-          if (!p || !confirm('이 게시물과 첨부 파일을 모두 삭제할까요?')) return;
-          await dbDeletePost(p.id);
+          if (!p || needLogin() || !confirm('이 게시물과 첨부 파일을 모두 삭제할까요?')) return;
+          await cloudDelete(p);
           toast('삭제했어요');
           location.hash = `#/subject/${p.subjectId}`;
         } else if (hit('[data-print]')) {
@@ -975,6 +1067,28 @@
         const f = e.target.files[0];
         e.target.value = '';
         if (f) await importAll(f);
+      });
+
+      // ---------- 로그인 ----------
+      paintLogin();
+      $('loginBtn').addEventListener('click', () => {
+        if (session) { saveSession(null); toast('로그아웃했어요'); }
+        else $('login').classList.remove('hidden');
+      });
+      $('lgClose').addEventListener('click', () => $('login').classList.add('hidden'));
+      $('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await authCall('password', { email: $('lgEmail').value.trim(), password: $('lgPw').value });
+          $('lgPw').value = '';
+          $('login').classList.add('hidden');
+          toast('로그인했어요');
+        } catch (err) { toast('이메일이나 비밀번호를 확인해 주세요'); }
+      });
+      $('upBtn').addEventListener('click', () => uploadLocal().catch((e) => alert(e.message)));
+      window.addEventListener('unhandledrejection', (e) => toast(String(e.reason?.message || e.reason)));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && ['home', 'session', 'subject', 'post', 'search'].includes(parseRoute().name)) render();
       });
 
       // ---------- QR ----------
