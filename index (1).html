@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>강동림 자료실</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    :root { --bg:#f5f5f7; --card:#fff; --text:#111114; --sub:#6b6b73; --line:rgba(0,0,0,.08); --accent:#0a84ff; --accent-2:#bf5af2; --accent-3:#ff375f; --done:#30d158; --danger:#ff453a; --radius:24px; --ease:cubic-bezier(.22,1,.36,1); }
+    body.dark { --bg:#050507; --card:#111116; --text:#f5f5f7; --sub:#8e8e96; --line:rgba(255,255,255,.1); --accent:#4da3ff; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:background .5s,color .5s; }
+    a { color:inherit; text-decoration:none; }
+    button,input,select,textarea { font-family:inherit; }
+    .hidden { display:none !important; }
+    .muted { color:var(--sub); font-size:.9rem; }
+    .meta { color:var(--sub); font-size:.82rem; }
+    .cursor-glow { position:fixed; top:0; left:0; width:420px; height:420px; margin:-210px 0 0 -210px; border-radius:50%; background:radial-gradient(circle,rgba(10,132,255,.18),transparent 65%); pointer-events:none; z-index:0; transition:transform .25s ease-out; filter:blur(10px); }
+
+    .nav { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:100; width:min(1040px,calc(100% - 32px)); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px 10px 22px; border-radius:999px; background:var(--card); border:1px solid var(--line); }
+    .logo { font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; align-items:center; gap:10px; min-width:0; overflow-x:auto; scrollbar-width:none; }
+    .nav-links::-webkit-scrollbar { display:none; }
+    .nav-links > a:not(.keep) { color:var(--sub); font-size:.9rem; }
+    .theme-btn { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--text); cursor:pointer; font-size:1rem; flex-shrink:0; }
+    .new-link { background:var(--accent); color:#fff !important; padding:8px 14px; border-radius:999px; font-weight:700; font-size:.84rem; white-space:nowrap; }
+
+    #app { position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:120px 24px 40px; min-height:80vh; }
+    #app > * { animation:rise .7s var(--ease) both; }
+    @keyframes rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+
+    .crumbs { display:flex; flex-wrap:wrap; gap:8px; color:var(--sub); font-size:.86rem; margin-bottom:22px; }
+    .page-title { font-size:clamp(2.2rem,5vw,3.6rem); font-weight:800; letter-spacing:-.04em; line-height:1.08; margin-bottom:12px; }
+    .grad { background:linear-gradient(100deg,var(--accent) 10%,var(--accent-2) 55%,var(--accent-3) 95%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .lead { color:var(--sub); font-size:1.04rem; max-width:620px; margin-bottom:34px; }
+    .section-h { font-size:1.5rem; font-weight:800; letter-spacing:-.03em; margin:56px 0 18px; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:28px; }
+    .box.info { display:flex; gap:14px; align-items:flex-start; margin:18px 0 24px; }
+    .box.info p { color:var(--sub); }
+    .box.empty { text-align:center; color:var(--sub); padding:48px 28px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .tag-cat,.tag-sess,.tag-sub { font-size:.76rem; padding:5px 11px; border-radius:999px; white-space:nowrap; }
+    .tag-cat { font-weight:700; color:var(--accent); background:rgba(10,132,255,.12); }
+    .tag-sess { font-weight:700; color:var(--accent-2); background:rgba(191,90,242,.12); }
+    .tag-sub { color:var(--sub); border:1px solid var(--line); }
+    .btn { border:none; border-radius:999px; padding:11px 20px; font-weight:700; font-size:.92rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+    .btn-danger { background:transparent; color:var(--danger); border:1px solid rgba(255,69,58,.4); }
+    .btn-done { background:var(--done); color:#fff; }
+    .btn-sm { padding:8px 14px; font-size:.84rem; }
+    .actions { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:26px; }
+    .search { width:320px; max-width:100%; padding:13px 18px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.95rem; outline:none; }
+    .bar { height:6px; border-radius:999px; background:var(--line); overflow:hidden; }
+    .bar.lg { height:10px; }
+    .bar-fill { height:100%; border-radius:999px; background:var(--accent); }
+    .orb { width:46px; height:46px; border-radius:15px; flex-shrink:0; display:grid; place-items:center; color:#fff; font-weight:800; font-size:.85rem; }
+    .orb.xl { width:72px; height:72px; border-radius:22px; font-size:1.1rem; }
+
+    .hero { padding:40px 0 60px; }
+    .hero-top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:26px; }
+    .kicker { font-size:.85rem; color:var(--sub); border:1px solid var(--line); padding:7px 14px; border-radius:999px; }
+    .dday { border:none; cursor:pointer; font-weight:800; font-size:.9rem; color:#fff; padding:8px 16px; border-radius:999px; background:linear-gradient(100deg,var(--accent),var(--accent-2)); }
+    .hero h1 { font-size:clamp(3.2rem,10vw,8rem); font-weight:800; line-height:.95; letter-spacing:-.05em; }
+    .hero-row { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:32px; margin-top:36px; }
+    .hero-sub { color:var(--sub); font-size:1.08rem; max-width:460px; margin-bottom:18px; }
+    .hero-stats { display:flex; gap:12px; flex-wrap:wrap; }
+    .stat { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px 22px; min-width:120px; }
+    .stat strong { display:block; font-size:1.9rem; font-weight:800; }
+    .stat span { color:var(--sub); font-size:.85rem; }
+    .marquee { overflow:hidden; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:20px 0; margin:60px -24px 0; }
+    .marquee-track { display:flex; gap:44px; width:max-content; animation:scroll 46s linear infinite; }
+    .marquee-track span { font-size:clamp(1.2rem,3vw,2rem); font-weight:700; color:var(--sub); white-space:nowrap; }
+    @keyframes scroll { to { transform:translateX(-50%); } }
+
+    .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+    .tool-card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; display:flex; flex-direction:column; gap:6px; }
+    .tool-card:hover { border-color:var(--accent); }
+    .tool-card .ic { font-size:1.9rem; }
+    .tool-card b { font-size:1.05rem; }
+    .tool-card span.d { color:var(--sub); font-size:.86rem; }
+
+    .session-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .session-card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:30px; min-height:220px; display:flex; flex-direction:column; gap:8px; }
+    .session-card:hover,.s-card:hover,.post-row:hover,.fc:hover { border-color:var(--accent); }
+    .sess-no { font-size:.82rem; font-weight:800; color:var(--accent); }
+    .session-card h3 { font-size:1.5rem; font-weight:800; margin-top:6px; }
+    .session-card .bar { margin-top:auto; }
+    .arrow { position:absolute; top:28px; right:28px; font-size:1.3rem; color:var(--sub); }
+    .cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+    .cat-box { display:flex; flex-direction:column; gap:10px; padding:22px; }
+    .cat-box p { color:var(--sub); font-size:.92rem; flex:1; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:24px; padding:5px; background:var(--card); border:1px solid var(--line); border-radius:24px; width:fit-content; max-width:100%; }
+    .tab { padding:9px 16px; border-radius:999px; font-size:.88rem; font-weight:700; color:var(--sub); white-space:nowrap; }
+    .tab small { margin-left:6px; opacity:.6; }
+    .tab.active { background:var(--text); color:var(--bg); }
+
+    .subject-hero { display:flex; align-items:center; gap:20px; flex-wrap:wrap; margin-bottom:26px; }
+    .subject-hero .grow { flex:1; min-width:220px; }
+    .sub-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+    .s-card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; display:flex; flex-direction:column; gap:12px; }
+    .s-top { display:flex; justify-content:space-between; align-items:center; }
+    .ctrl { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:18px; }
+    .ctrl select.search { width:auto; padding:10px 16px; }
+    .chk { display:inline-flex; align-items:center; gap:8px; font-size:.88rem; color:var(--sub); cursor:pointer; }
+    .memo { width:100%; min-height:140px; resize:vertical; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:.96rem; line-height:1.7; }
+    .bar-row { display:grid; grid-template-columns:180px 1fr 52px; align-items:center; gap:18px; padding:11px 6px; }
+    .bar-row .name { font-weight:600; font-size:.95rem; }
+    .bar-row .q { text-align:right; font-weight:800; }
+    .q-bar { height:12px; border-radius:999px; background:var(--line); overflow:hidden; }
+    .q-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+
+    .post-list { display:flex; flex-direction:column; gap:10px; }
+    .post-row { display:flex; align-items:center; gap:18px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 22px; cursor:pointer; }
+    .post-main { flex:1; min-width:0; }
+    .post-main h4 { font-size:1.05rem; margin:9px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .post-main p { color:var(--sub); font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .post-side { display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0; }
+    .side-row { display:flex; align-items:center; gap:8px; }
+    .done-btn { border:1px solid var(--line); background:transparent; color:var(--text); padding:7px 13px; border-radius:999px; font-weight:700; font-size:.8rem; cursor:pointer; }
+    .done-btn.on { background:var(--done); border-color:var(--done); color:#fff; }
+    .star { background:none; border:none; cursor:pointer; font-size:1.25rem; color:var(--sub); }
+    .star.on { color:#ffcc00; }
+
+    .post-head { margin-bottom:26px; }
+    .title-row { display:flex; align-items:flex-start; gap:12px; margin-top:16px; }
+    .body-text { white-space:pre-wrap; line-height:1.85; }
+    .link-line { margin-bottom:18px; }
+    .section-sub { font-size:1.1rem; font-weight:800; margin:40px 0 14px; }
+    .file { border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; }
+    .file-row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .file-row small { display:block; color:var(--sub); }
+    .preview-img { max-width:100%; border-radius:12px; margin-top:14px; }
+    .preview-pdf { width:100%; height:520px; border:none; border-radius:12px; margin-top:14px; }
+    .form { display:flex; flex-direction:column; gap:16px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { display:flex; flex-direction:column; gap:8px; font-size:.88rem; color:var(--sub); font-weight:600; }
+    .field input,.field select,.field textarea { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:13px 15px; font-size:.96rem; }
+    .hint { font-size:.8rem; }
+    .dropzone { display:flex; flex-direction:column; align-items:center; gap:6px; border:2px dashed var(--line); border-radius:18px; padding:30px; text-align:center; cursor:pointer; color:var(--text); }
+    .dropzone.over { border-color:var(--accent); }
+    .file-list { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+
+    .timer { display:flex; align-items:center; gap:36px; flex-wrap:wrap; }
+    .timer-clock { font-size:3.4rem; font-weight:800; font-variant-numeric:tabular-nums; }
+    .fc { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); min-height:260px; padding:28px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; }
+    .fc.flip { border-color:var(--accent-2); }
+    .fc-text { font-size:1.5rem; font-weight:700; white-space:pre-wrap; }
+    .card-row { display:flex; justify-content:space-between; gap:14px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); }
+    .card-row b { display:block; }
+    .card-row span { color:var(--sub); font-size:.9rem; }
+    .toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%,140px); background:var(--text); color:var(--bg); padding:12px 22px; border-radius:999px; font-weight:700; z-index:200; transition:transform .45s var(--ease); }
+    .toast.show { transform:translate(-50%,0); }
+    .qr { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.55); display:grid; place-items:center; }
+    .qr-box { background:#fff; color:#111; border-radius:24px; padding:24px; text-align:center; max-width:300px; }
+    .qr-box img { width:240px; height:240px; display:block; margin:0 auto 12px; }
+    .qr-box p { font-size:.82rem; word-break:break-all; }
+    footer { position:relative; z-index:1; text-align:center; color:var(--sub); font-size:.85rem; padding:40px 24px 60px; border-top:1px solid var(--line); margin:0 24px; }
+    .tools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:18px; }
+
+    @media (max-width:900px) { .session-grid { grid-template-columns:1fr; } .bar-row { grid-template-columns:130px 1fr 44px; } }
+    @media (max-width:640px) {
+      #app { padding:110px 18px 40px; }
+      .nav { padding:8px 10px 8px 16px; }
+      .nav-links { gap:6px; }
+      .nav-links > a:not(.keep) { display:none; }
+      .new-link { padding:8px 11px; }
+      .new-link .lb { display:none; }
+      .grid2 { grid-template-columns:1fr; }
+      .bar-row { grid-template-columns:96px 1fr 40px; gap:10px; }
+      .box { padding:22px; }
+      .post-row { flex-direction:column; align-items:flex-start; }
+      .post-side { flex-direction:row; align-items:center; width:100%; justify-content:space-between; }
+      .search,.ctrl select.search { width:100%; }
+      .marquee { margin:48px -18px 0; }
+      .arrow { display:none; }
+    }
+    @media print {
+      .nav,.cursor-glow,footer,.actions,.toast,.qr,.preview-pdf { display:none !important; }
+      body { background:#fff; color:#000; }
+      #app { padding:0; }
+      #app > * { animation:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-glow" id="glow"></div>
+
+  <nav class="nav">
+    <a href="#/" class="logo">강동림<span>.</span></a>
+    <div class="nav-links">
+      <a href="#/session/1" class="new-link keep">1<span class="lb">교시</span></a>
+      <a href="#/session/2" class="new-link keep">2<span class="lb">교시</span></a>
+      <a href="#/session/3" class="new-link keep">3<span class="lb">교시</span></a>
+      <a href="xray.html" class="new-link keep" title="시뮬레이션">🔬<span class="lb"> 시뮬</span></a>
+      <a href="lab.html" class="new-link keep" title="원리 실험실">🧪<span class="lb"> 실험</span></a>
+      <a href="study.html" class="new-link keep" title="공부 기록">📅<span class="lb"> 기록</span></a>
+      <a href="exam.html" class="new-link keep" title="모의고사">📝<span class="lb"> 모의</span></a>
+      <a href="ai.html" class="new-link keep" title="AI 도우미">🤖<span class="lb"> AI</span></a>
+      <a href="today.html" class="new-link keep" title="오늘">🏠<span class="lb"> 오늘</span></a>
+      <a href="#/new" class="new-link keep" title="새 글">+<span class="lb"> 새 글</span></a>
+      <button class="theme-btn keep" id="themeBtn" aria-label="테마 전환">☾</button>
+    </div>
+  </nav>
+
+  <main id="app"></main>
+  <div class="toast" id="toast"></div>
+  <div class="qr hidden" id="qr">
+    <div class="qr-box">
+      <img id="qrImg" alt="QR 코드">
+      <p id="qrUrl"></p>
+      <p style="margin-top:8px">화면을 누르면 닫혀요</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="tools">
+      <button class="btn btn-ghost btn-sm" id="fsMinus">글자 −</button>
+      <button class="btn btn-ghost btn-sm" id="fsPlus">글자 +</button>
+      <button class="btn btn-ghost btn-sm" id="bkExport">백업 받기</button>
+      <button class="btn btn-ghost btn-sm" id="bkImport">백업 불러오기</button>
+      <button class="btn btn-ghost btn-sm" id="qrBtn">QR 공유</button>
+      <input type="file" id="bkFile" accept=".json" hidden>
+    </div>
+    <p>체크 상태와 게시물은 이 브라우저에만 저장됩니다 · 강동림 자료실</p>
+  </footer>
+
+  <script>
+    function showErr(msg) {
+      const a = document.getElementById('app');
+      if (a.innerHTML.trim()) return;
+      a.innerHTML = '<div class="box empty"><p></p></div>';
+      a.querySelector('p').textContent = '오류: ' + msg;
+    }
+    window.addEventListener('error', (e) => showErr(e.message + ' (줄 ' + e.lineno + ')'));
+    window.addEventListener('unhandledrejection', (e) => showErr(String(e.reason)));
+    setTimeout(() => showErr('3초가 지나도 화면이 안 그려졌어요.'), 3000);
+  </script>
+
+  <script>
+    // ===== 시험과목 =====
+    const toSubs = (list) => list.map(([name, q]) => ({ name, q }));
+    const EXAM = [
+      { key: '1', label: '1교시', title: '방사선 이론', total: 110, subjects: toSubs([
+        ['의료관계법규', 20], ['방사선물리', 9], ['전기전자개론', 9], ['의료영상정보', 10], ['방사선계측', 9], ['방사선장치(기기)', 9],
+        ['방사선생물', 9], ['방사선관리', 9], ['인체해부', 10], ['인체생리', 7], ['공중보건', 9]]) },
+      { key: '2', label: '2교시', title: '방사선 영상 응용', total: 90, subjects: toSubs([
+        ['방사선영상', 20], ['투시조영검사', 6], ['혈관촬영술', 6], ['초음파기술', 10], ['CT', 9], ['MRI', 9], ['핵의학기술', 15], ['방사선치료', 15]]) },
+      { key: '3', label: '3교시', title: '방사선 응용 심화', total: 50, subjects: toSubs([
+        ['영상진단기술', 8], ['투시조영', 5], ['혈관조영', 5], ['CT', 5], ['MRI', 5], ['초음파', 5], ['핵의학', 7], ['방사선치료', 7], ['품질관리', 3]]) }
+    ];
+
+    // ===== 과목 =====
+    const SUBJECTS = [
+      ['ct', 'CT 검사학', 'CT', ['CT']],
+      ['mri', 'MRI', 'MR', ['MRI']],
+      ['us', '초음파영상학', 'US', ['초음파기술', '초음파']],
+      ['nm', '핵의학', 'NM', ['핵의학기술', '핵의학']],
+      ['rb', '방사선생물학', 'RB', ['방사선생물']],
+      ['physio', '인체 생리·해부', 'PH', ['인체생리', '인체해부']],
+      ['law', '의료관계법규', 'LA', ['의료관계법규']],
+      ['physics', '방사선물리', 'PS', ['방사선물리']],
+      ['elec', '전기전자개론', 'EE', ['전기전자개론']],
+      ['info', '의료영상정보', 'IN', ['의료영상정보']],
+      ['meas', '방사선계측', 'MS', ['방사선계측']],
+      ['device', '방사선장치(기기)', 'DV', ['방사선장치(기기)']],
+      ['mgmt', '방사선관리', 'MG', ['방사선관리']],
+      ['health', '공중보건', 'HE', ['공중보건']],
+      ['imaging', '방사선영상', 'IM', ['방사선영상']],
+      ['fluoro', '투시조영', 'FL', ['투시조영검사', '투시조영']],
+      ['angio', '혈관조영', 'AN', ['혈관촬영술', '혈관조영']],
+      ['therapy', '방사선치료', 'RT', ['방사선치료']],
+      ['diag', '영상진단기술', 'DG', ['영상진단기술']],
+      ['qa', '품질관리', 'QA', ['품질관리']]
+    ].map(([id, name, initial, match]) => ({ id, name, initial, match }));
+    const PALETTE = ['#0a84ff', '#5e5ce6', '#00a86b', '#ff9f0a', '#ff375f', '#af52de', '#30b0c7'];
+    SUBJECTS.forEach((s, i) => { s.color = PALETTE[i % PALETTE.length]; });
+
+    // ===== 카테고리 =====
+    const CATEGORIES = [
+      { name: '시험범위', desc: '시험에 나오는 범위를 한눈에 정리한 자료' },
+      { name: '요약', desc: '암기용 핵심 요약과 시험 포인트' },
+      { name: '리포트', desc: '수업 과제·제출용 보고서' },
+      { name: '이미지', desc: '영상·그림 모음 (영상 문제 대비)' },
+      { name: '발표', desc: '발표 대본과 슬라이드 자료' },
+      { name: '기출', desc: '기출·예상 문제와 풀이' },
+      { name: '기타', desc: '위에 해당하지 않는 자료' }
+    ];
+
+    // ===== 도구 모음 (홈 화면에 카드로 표시) =====
+    const TOOLS = [
+      { href: 'today.html', ic: '🏠', name: '오늘', d: '오늘 할 일 자동 생성, 백업' },
+      { href: 'study.html', ic: '📅', name: '공부 기록', d: '공부 달력, 오답노트, 복습(간격 반복)' },
+      { href: 'exam.html', ic: '📝', name: '모의고사', d: '문제은행, 시간제 시험, 과락·합격 예측' },
+      { href: 'ai.html', ic: '🤖', name: 'AI 도우미', d: '내 기기 안에서 도는 AI · 질문, 오답 해설' },
+      { href: 'xray.html', ic: '🔬', name: '시뮬레이션', d: 'X선, CT, MRI, 반감기, 방어, 초음파' },
+      { href: 'lab.html', ic: '🧪', name: '원리 실험실', d: 'CT 재구성, MRI k-space, 광자, 초음파 파동, PET' }
+    ];
+
+    // ===== 기본 게시물 (비어 있음) =====
+    // 예: { subjectId: 'ct', category: '기타', title: 'CT 자료', link: 'https://...', body: '설명' }
+    const SEED = [
+    ];
+
+    // ===== 동작 코드 =====
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const app = $('app');
+      const enc = encodeURIComponent;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s]+)/g, '<a class="btn btn-primary btn-sm" href="$1" target="_blank" rel="noopener">📎 파일 열기</a>');
+      const normLink = (u) => { u = String(u || '').trim(); return !u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u; };
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const fmtSize = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+      const fmtDate = (t) => new Date(t).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
+      const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+
+      const SUB = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
+      const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.name, c]));
+      const subjectForName = (name) => SUBJECTS.find((s) => s.match.includes(name));
+      const sessionsOf = (s) => EXAM.flatMap((sess) => sess.subjects.filter((x) => s.match.includes(x.name)).map((x) => ({ key: sess.key, label: sess.label, q: x.q })));
+      const sessionSubjects = (key) => {
+        const map = new Map();
+        EXAM.find((x) => x.key === key).subjects.forEach((x) => {
+          const s = subjectForName(x.name);
+          if (!s) return;
+          if (!map.has(s.id)) map.set(s.id, { subject: s, q: 0 });
+          map.get(s.id).q += x.q;
+        });
+        return [...map.values()];
+      };
+
+      // ---------- 저장소 ----------
+      let db;
+      const openDB = () => new Promise((res, rej) => {
+        const r = indexedDB.open('rad-study-lab-v3', 1);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          d.createObjectStore('posts', { keyPath: 'id' });
+          d.createObjectStore('files', { keyPath: 'id' }).createIndex('postId', 'postId');
+          d.createObjectStore('cards', { keyPath: 'id' });
+        };
+        r.onblocked = () => alert('이 사이트가 열린 다른 탭을 모두 닫고 새로고침해 주세요.');
+        r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); res(r.result); };
+        r.onerror = () => rej(r.error);
+      });
+      const reqP = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      const done = (t) => new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
+      const store = (n, mode = 'readonly') => db.transaction(n, mode).objectStore(n);
+      const dbAll = (n) => reqP(store(n).getAll());
+      const dbPut = (n, v) => reqP(store(n, 'readwrite').put(v));
+      const dbDel = (n, id) => reqP(store(n, 'readwrite').delete(id));
+      const dbGetFiles = (postId) => reqP(store('files').index('postId').getAll(postId));
+
+      async function dbDeletePost(id) {
+        const keys = await reqP(store('files').index('postId').getAllKeys(id));
+        const t = db.transaction(['posts', 'files'], 'readwrite');
+        t.objectStore('posts').delete(id);
+        keys.forEach((k) => t.objectStore('files').delete(k));
+        await done(t);
+      }
+
+      async function seedIfNeeded() {
+        const titles = new Set((await dbAll('posts')).map((p) => p.title));
+        const seeded = new Set(jget('rad-seeded-v3', []));
+        const fresh = SEED.filter((s) => !titles.has(s.title) && !seeded.has(s.title));
+        for (let i = 0; i < fresh.length; i++) {
+          await dbPut('posts', { id: uid(), ...fresh[i], link: normLink(fresh[i].link), fav: false, done: false, fileCount: 0, createdAt: Date.now() - i * 1000 });
+        }
+        SEED.forEach((s) => seeded.add(s.title));
+        localStorage.setItem('rad-seeded-v3', JSON.stringify([...seeded]));
+      }
+
+      // ---------- 상태 ----------
+      let posts = [], cards = [], viewUrls = [], token = 0;
+      let sortMode = 'new', onlyTodo = false;
+      let fc = { id: '', list: [], i: 0, flip: false };
+      let ed = null;
+
+      const revokeUrls = () => { viewUrls.forEach((u) => URL.revokeObjectURL(u)); viewUrls = []; };
+      const loadData = async () => {
+        posts = (await dbAll('posts')).sort((a, b) => b.createdAt - a.createdAt);
+        cards = await dbAll('cards');
+      };
+      const stats = (ps) => {
+        const d = ps.filter((p) => p.done).length;
+        return { total: ps.length, done: d, pct: ps.length ? Math.round((d / ps.length) * 100) : 0 };
+      };
+      const progressFor = (id) => stats(posts.filter((p) => p.subjectId === id));
+
+      let toastTimer;
+      function toast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+      }
+
+      // ---------- D-day ----------
+      function ddayLabel() {
+        const v = localStorage.getItem('rad-dday');
+        if (!v) return '📅 시험 날짜 설정';
+        const n = new Date(); n.setHours(0, 0, 0, 0);
+        const diff = Math.round((new Date(v + 'T00:00:00') - n) / 86400000);
+        return diff > 0 ? `D-${diff}` : diff === 0 ? 'D-DAY' : `D+${-diff}`;
+      }
+
+      // ---------- 타이머 ----------
+      const FOCUS = 25 * 60, BREAK = 5 * 60;
+      let tm = { mode: 'focus', left: FOCUS, run: false, id: null };
+      const todayKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const addStudy = (sec) => {
+        const s = jget('rad-study', {});
+        s[todayKey()] = (s[todayKey()] || 0) + sec;
+        localStorage.setItem('rad-study', JSON.stringify(s));
+      };
+      const fmtMin = (s) => {
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+        return h ? `${h}시간 ${m}분` : `${m}분`;
+      };
+      const fmtClock = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      function paintTimer() {
+        if (!$('tmClock')) return;
+        $('tmClock').textContent = fmtClock(tm.left);
+        $('tmMode').textContent = tm.mode === 'focus' ? '집중' : '휴식';
+        $('tmToday').textContent = fmtMin(jget('rad-study', {})[todayKey()] || 0);
+        $('tmToggle').textContent = tm.run ? '일시정지' : '시작';
+      }
+      function switchMode() {
+        tm.mode = tm.mode === 'focus' ? 'break' : 'focus';
+        tm.left = tm.mode === 'focus' ? FOCUS : BREAK;
+      }
+      function tick() {
+        tm.left--;
+        if (tm.mode === 'focus') addStudy(1);
+        if (tm.left <= 0) {
+          switchMode();
+          toast(tm.mode === 'focus' ? '휴식 끝! 다시 집중해요' : '25분 완료! 5분 쉬어요');
+        }
+        paintTimer();
+      }
+
+      const getMemos = () => jget('rad-memos', {});
+
+      function parseRoute() {
+        const parts = location.hash.replace(/^#\/?/, '').split('/').map((p) => {
+          try { return decodeURIComponent(p); } catch (e) { return p; }
+        });
+        return { name: parts[0] || 'home', a: parts[1] || '', b: parts[2] || '' };
+      }
+
+      // ---------- 공통 조각 ----------
+      function subjectCard(s, q) {
+        const pr = progressFor(s.id);
+        return `<a class="s-card" href="#/subject/${s.id}">
+          <div class="s-top"><div class="orb" style="background:${s.color}">${esc(s.initial)}</div><span class="tag-sess">${q}문제</span></div>
+          <b>${esc(s.name)}</b>
+          <div class="bar"><div class="bar-fill" style="width:${pr.pct}%"></div></div>
+          <span class="meta">게시물 ${pr.total} · 완료 ${pr.done}</span>
+        </a>`;
+      }
+
+      function postRow(p, showSub = false) {
+        const s = SUB[p.subjectId];
+        return `<div class="post-row" data-post="${p.id}">
+          <div class="post-main">
+            <div class="tags">
+              <span class="tag-cat">${esc(p.category)}</span>
+              ${showSub && s ? `<span class="tag-sub">${esc(s.name)}</span>` : ''}
+              ${p.link ? '<span class="tag-sub">🔗 링크</span>' : ''}
+            </div>
+            <h4>${esc(p.title)}</h4>
+            <p>${esc(p.body)}</p>
+          </div>
+          <div class="post-side">
+            <span class="meta">첨부 ${p.fileCount || 0} · ${fmtDate(p.createdAt)}</span>
+            <div class="side-row">
+              <button class="star ${p.fav ? 'on' : ''}" data-fav="${p.id}" aria-label="즐겨찾기">${p.fav ? '★' : '☆'}</button>
+              <button class="done-btn ${p.done ? 'on' : ''}" data-done="${p.id}">${p.done ? '✓ 완료' : '완료 표시'}</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      const emptyBox = (msg, href, label) => `<div class="box empty"><p>${msg}</p><a class="btn btn-primary btn-sm" href="${href}">${label}</a></div>`;
+
+      // ---------- 홈 ----------
+      function sessionCard(sess) {
+        const ids = new Set(sessionSubjects(sess.key).map((x) => x.subject.id));
+        const st = stats(posts.filter((p) => ids.has(p.subjectId)));
+        return `<a class="session-card" href="#/session/${sess.key}">
+          <span class="sess-no">${sess.label}</span>
+          <h3>${esc(sess.title)}</h3>
+          <p class="meta">총 ${sess.total}문제 · 과목 ${ids.size}개 · 게시물 ${st.total}개</p>
+          <div class="bar"><div class="bar-fill" style="width:${st.pct}%"></div></div>
+          <p class="meta">진도 ${st.pct}% (${st.done}/${st.total})</p>
+          <span class="arrow">→</span>
+        </a>`;
+      }
+
+      function viewHome() {
+        const total = EXAM.reduce((n, s) => n + s.total, 0);
+        const names = SUBJECTS.map((s) => s.name);
+        const marquee = [...names, ...names].map((n) => `<span>${esc(n)}</span>`).join('');
+        const favs = posts.filter((p) => p.fav);
+        const prog = SUBJECTS.map((s) => ({ s, pr: progressFor(s.id) })).filter((x) => x.pr.total);
+
+        return `
+          <section class="hero">
+            <div class="hero-top">
+              <div class="kicker">방사선사 국가고시 대비 자료실</div>
+              <button class="dday" data-dday>${ddayLabel()}</button>
+            </div>
+            <h1>강동림<br><span class="grad">자료실.</span></h1>
+            <div class="hero-row">
+              <div>
+                <p class="hero-sub">교시 → 과목 → 카테고리 순서로 자료를 찾으세요.</p>
+                <input id="heroQ" class="search" placeholder="제목, 내용, 과목 검색 후 Enter">
+              </div>
+              <div class="hero-stats">
+                <div class="stat"><strong>${total}</strong><span>총 문제</span></div>
+                <div class="stat"><strong>${posts.length}</strong><span>게시물</span></div>
+                <div class="stat"><strong>${stats(posts).pct}%</strong><span>공부 완료</span></div>
+              </div>
+            </div>
+          </section>
+          <div class="marquee"><div class="marquee-track">${marquee}</div></div>
+
+          <h2 class="section-h">공부 도구</h2>
+          <div class="tools-grid">${TOOLS.map((t) => `<a class="tool-card" href="${t.href}"><span class="ic">${t.ic}</span><b>${esc(t.name)}</b><span class="d">${esc(t.d)}</span></a>`).join('')}</div>
+
+          <h2 class="section-h">교시로 찾기</h2>
+          <div class="session-grid">${EXAM.map(sessionCard).join('')}</div>
+
+          ${favs.length ? `<h2 class="section-h">★ 즐겨찾기</h2><div class="post-list">${favs.map((p) => postRow(p, true)).join('')}</div>` : ''}
+
+          <h2 class="section-h">공부 타이머</h2>
+          <div class="box timer">
+            <div><span class="tag-sess" id="tmMode">집중</span><div class="timer-clock" id="tmClock">25:00</div></div>
+            <div>
+              <p class="meta">오늘 공부한 시간 <b id="tmToday">0분</b></p>
+              <div class="actions" style="justify-content:flex-start;margin-top:12px">
+                <button class="btn btn-primary btn-sm" id="tmToggle" data-tm="toggle">시작</button>
+                <button class="btn btn-ghost btn-sm" data-tm="reset">초기화</button>
+                <button class="btn btn-ghost btn-sm" data-tm="skip">건너뛰기</button>
+              </div>
+              <p class="meta" style="margin-top:10px">25분 집중 + 5분 휴식 · 탭을 열어 둔 채로 사용하세요 · 기록은 📅 공부 기록에서 달력으로 봐요</p>
+            </div>
+          </div>
+
+          ${prog.length ? `<h2 class="section-h">과목별 진도</h2><div class="box">
+            ${prog.map(({ s, pr }) => `<a class="bar-row" href="#/subject/${s.id}">
+              <span class="name">${esc(s.name)}</span>
+              <div class="q-bar"><div class="q-fill" style="width:${pr.pct}%"></div></div>
+              <span class="q">${pr.done}/${pr.total}</span></a>`).join('')}
+          </div>` : ''}
+
+          <h2 class="section-h">분류 기준</h2>
+          <div class="cat-grid">${CATEGORIES.map((c) => `<div class="box cat-box">
+            <span class="tag-cat">${esc(c.name)}</span><p>${esc(c.desc)}</p>
+            <span class="meta">게시물 ${posts.filter((p) => p.category === c.name).length}개</span></div>`).join('')}</div>
+
+          <h2 class="section-h">최근 게시물</h2>
+          <div class="post-list">${posts.slice(0, 6).map((p) => postRow(p, true)).join('') || emptyBox('아직 게시물이 없어요.', '#/new', '첫 글 올리기')}</div>`;
+      }
+
+      // ---------- 교시 ----------
+      function viewSession(key) {
+        const sess = EXAM.find((x) => x.key === key);
+        if (!sess) return viewNotFound();
+        const maxQ = Math.max(...sess.subjects.map((x) => x.q));
+        const subs = sessionSubjects(key);
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <span>${sess.label}</span></div>
+          <h1 class="page-title">${sess.label}<br><span class="grad">${esc(sess.title)}</span></h1>
+          <p class="lead">총 ${sess.total}문제 · 과목 ${subs.length}개. 과목을 누르면 자료 페이지로 이동합니다.</p>
+          <div class="tabs">${EXAM.map((x) => `<a class="tab ${x.key === key ? 'active' : ''}" href="#/session/${x.key}">${x.label}<small>${x.total}문제</small></a>`).join('')}</div>
+          <div class="box">
+            ${sess.subjects.map((x) => `<a class="bar-row" href="#/subject/${subjectForName(x.name).id}">
+              <span class="name">${esc(x.name)}</span>
+              <div class="q-bar"><div class="q-fill" style="width:${(x.q / maxQ) * 100}%"></div></div>
+              <span class="q">${x.q}</span></a>`).join('')}
+          </div>
+          <h2 class="section-h">과목별 자료실</h2>
+          <div class="sub-grid">${subs.map(({ subject, q }) => subjectCard(subject, q)).join('')}</div>`;
+      }
+
+      // ---------- 과목 ----------
+      function viewSubject(id, catName) {
+        const s = SUB[id];
+        if (!s) return viewNotFound();
+        const cat = CAT[catName] ? catName : '';
+        const all = posts.filter((p) => p.subjectId === id);
+        let list = all.filter((p) => (!cat || p.category === cat) && (!onlyTodo || !p.done));
+        if (sortMode === 'old') list.sort((a, b) => a.createdAt - b.createdAt);
+        if (sortMode === 'title') list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+        const pr = progressFor(id);
+        const sess = sessionsOf(s);
+        const nCards = cards.filter((c) => c.subjectId === id).length;
+        const tabs = [`<a class="tab ${!cat ? 'active' : ''}" href="#/subject/${id}">전체<small>${all.length}</small></a>`,
+          ...CATEGORIES.map((c) => `<a class="tab ${cat === c.name ? 'active' : ''}" href="#/subject/${id}/${enc(c.name)}">${esc(c.name)}<small>${all.filter((p) => p.category === c.name).length}</small></a>`)
+        ].join('');
+
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / ${sess.map((x) => `<a href="#/session/${x.key}">${x.label}</a>`).join(' · ')} / <span>${esc(s.name)}</span></div>
+          <div class="subject-hero">
+            <div class="orb xl" style="background:${s.color}">${esc(s.initial)}</div>
+            <div class="grow">
+              <h1 class="page-title">${esc(s.name)}</h1>
+              <div class="tags">${sess.map((x) => `<span class="tag-sess">${x.label} · ${x.q}문제</span>`).join('')}</div>
+            </div>
+            <a class="btn btn-primary" href="#/new/${id}">+ 글 올리기</a>
+          </div>
+          <div class="bar lg"><div class="bar-fill" style="width:${pr.pct}%"></div></div>
+          <p class="meta" style="margin:10px 0 24px">${pr.total}개 게시물 중 ${pr.done}개 완료 (${pr.pct}%)</p>
+          <div class="tabs">${tabs}</div>
+          ${cat ? `<div class="box info"><span class="tag-cat">${esc(cat)}</span><p>${esc(CAT[cat].desc)}</p></div>` : ''}
+          <div class="ctrl">
+            <select id="sSort" class="search">
+              <option value="new" ${sortMode === 'new' ? 'selected' : ''}>최신순</option>
+              <option value="old" ${sortMode === 'old' ? 'selected' : ''}>오래된순</option>
+              <option value="title" ${sortMode === 'title' ? 'selected' : ''}>제목순</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="sTodo" ${onlyTodo ? 'checked' : ''}> 미완료만 보기</label>
+            <a class="btn btn-ghost btn-sm" href="#/cards/${id}">🃏 암기 카드 ${nCards}장 · 학습하기</a>
+          </div>
+          <div class="post-list">${list.length ? list.map((p) => postRow(p)).join('') : emptyBox('자료가 없어요.', `#/new/${id}`, '글 올리기')}</div>
+          <h2 class="section-h">메모</h2>
+          <div class="box"><textarea id="memo" class="memo" placeholder="메모 (자동 저장)">${esc(getMemos()[id] || '')}</textarea></div>`;
+      }
+
+      function bindSubject() {
+        $('sSort').addEventListener('change', (e) => { sortMode = e.target.value; render(); });
+        $('sTodo').addEventListener('change', (e) => { onlyTodo = e.target.checked; render(); });
+        $('memo').addEventListener('input', (e) => {
+          const m = getMemos();
+          m[parseRoute().a] = e.target.value;
+          localStorage.setItem('rad-memos', JSON.stringify(m));
+        });
+      }
+
+      // ---------- 암기 카드 ----------
+      function viewCards(id) {
+        const s = SUB[id];
+        if (!s) return viewNotFound();
+        const list = cards.filter((c) => c.subjectId === id).sort((a, b) => a.createdAt - b.createdAt);
+        list.forEach((c) => { if (c.image) { c._url = URL.createObjectURL(c.image); viewUrls.push(c._url); } });
+        fc = { id, list, i: fc.id === id && fc.i < list.length ? fc.i : 0, flip: false };
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <a href="#/subject/${id}">${esc(s.name)}</a> / <span>암기 카드</span></div>
+          <h1 class="page-title">${esc(s.name)}<br><span class="grad">암기 카드</span></h1>
+          <p class="lead">카드를 누르면 질문과 정답이 뒤집혀요.</p>
+          <div id="fcStage"></div>
+          <h2 class="section-h">카드 추가</h2>
+          <div class="box form">
+            <label class="field"><span>질문</span><textarea id="cq" rows="2"></textarea></label>
+            <label class="field"><span>정답</span><textarea id="ca" rows="2"></textarea></label>
+            <label class="field"><span>사진 (선택)</span><input type="file" id="cimg" accept="image/*"></label>
+            <div class="actions" style="margin-top:0"><button class="btn btn-primary" data-card-add>카드 추가</button></div>
+          </div>
+          <h2 class="section-h">카드 목록 (${list.length})</h2>
+          <div class="box">${list.length ? list.map((c) => `<div class="card-row">
+            <div><b>${esc(c.q)}</b><span>${esc(c.a)}${c.image ? ' · 📷 사진 있음' : ''}</span></div>
+            <button class="btn btn-danger btn-sm" data-card-del="${c.id}">삭제</button></div>`).join('') : '<p class="muted">아직 카드가 없어요.</p>'}</div>`;
+      }
+
+      function paintFc() {
+        const st = $('fcStage');
+        const c = fc.list[fc.i];
+        if (!c) { st.innerHTML = '<div class="box empty"><p>카드가 없어요. 아래에서 추가해 보세요.</p></div>'; return; }
+        st.innerHTML = `
+          <div class="fc ${fc.flip ? 'flip' : ''}" data-fc="flip">
+            <span class="meta">${fc.i + 1} / ${fc.list.length} · 눌러서 ${fc.flip ? '질문' : '정답'} 보기</span>
+            ${!fc.flip && c._url ? `<img class="preview-img" src="${c._url}" alt="">` : ''}
+            <div class="fc-text">${esc(fc.flip ? c.a : c.q)}</div>
+          </div>
+          <div class="actions" style="justify-content:center">
+            <button class="btn btn-ghost btn-sm" data-fc="prev">이전</button>
+            <button class="btn btn-ghost btn-sm" data-fc="shuffle">섞기</button>
+            <button class="btn btn-primary btn-sm" data-fc="next">다음</button>
+          </div>`;
+      }
+
+      // ---------- 게시물 ----------
+      async function viewPost(id) {
+        const p = posts.find((x) => x.id === id);
+        if (!p) return viewNotFound();
+        const s = SUB[p.subjectId];
+        const files = await dbGetFiles(id);
+        const filesHtml = files.length ? files.map((f) => {
+          const url = URL.createObjectURL(f.blob);
+          viewUrls.push(url);
+          const preview = f.type.startsWith('image/') ? `<img class="preview-img" src="${url}" alt="">`
+            : f.type === 'application/pdf' ? `<iframe class="preview-pdf" src="${url}"></iframe>` : '';
+          return `<div class="file"><div class="file-row">
+            <div><b>${esc(f.name)}</b><small>${fmtSize(f.size)}</small></div>
+            <a class="btn btn-ghost btn-sm" href="${url}" download="${esc(f.name)}">다운로드</a></div>${preview}</div>`;
+        }).join('') : '<p class="muted">첨부된 파일이 없어요.</p>';
+
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / ${s ? `<a href="#/subject/${s.id}">${esc(s.name)}</a>` : '<span>미분류</span>'} / <span>${esc(p.title)}</span></div>
+          <div class="post-head">
+            <div class="tags"><span class="tag-cat">${esc(p.category)}</span>${s ? `<span class="tag-sub">${esc(s.name)}</span>` : ''}</div>
+            <div class="title-row">
+              <h1 class="page-title">${esc(p.title)}</h1>
+              <button class="star ${p.fav ? 'on' : ''}" data-fav="${p.id}" style="font-size:1.8rem">${p.fav ? '★' : '☆'}</button>
+            </div>
+            <p class="meta">${fmtDate(p.createdAt)} · 첨부 ${files.length}개</p>
+          </div>
+          <div class="box">
+            ${p.link ? `<div class="link-line"><a class="btn btn-primary" href="${esc(p.link)}" target="_blank" rel="noopener">📎 자료 열기</a></div>` : ''}
+            <div class="body-text">${p.body ? linkify(p.body) : '<span class="muted">내용이 없어요.</span>'}</div>
+          </div>
+          <h3 class="section-sub">첨부 파일</h3>
+          ${filesHtml}
+          <div class="actions">
+            <button class="btn ${p.done ? 'btn-done' : 'btn-ghost'}" data-done="${p.id}">${p.done ? '✓ 공부 완료' : '공부 완료로 표시'}</button>
+            <button class="btn btn-ghost" data-print>인쇄</button>
+            <a class="btn btn-ghost" href="#/edit/${p.id}">수정</a>
+            <button class="btn btn-danger" data-delete="${p.id}">삭제</button>
+          </div>`;
+      }
+
+      // ---------- 새 글 / 수정 ----------
+      async function viewNew(subjectId, editId) {
+        const post = posts.find((p) => p.id === editId) || null;
+        ed = {
+          post,
+          existing: post ? await dbGetFiles(post.id) : [],
+          removed: new Set(),
+          pending: [],
+          sid: post?.subjectId || subjectId || SUBJECTS[0].id,
+          cat: post?.category || '리포트'
+        };
+        const back = post ? `#/post/${post.id}` : `#/subject/${ed.sid}`;
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <span>${post ? '수정' : '새 글'}</span></div>
+          <h1 class="page-title">${post ? '게시물 수정' : '새 게시물 올리기'}</h1>
+          <p class="lead">드라이브 링크는 따로 칸에 넣으면 버튼으로 나와요.</p>
+          <div class="box form">
+            <div class="grid2">
+              <label class="field"><span>과목</span><select id="fSubject">${SUBJECTS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
+              <label class="field"><span>카테고리</span><select id="fCategory">${CATEGORIES.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select><span class="hint" id="catHint"></span></label>
+            </div>
+            <label class="field"><span>제목</span><input id="fTitle" type="text" value="${esc(post?.title || '')}" placeholder="예: CT 9장 3차원 영상기법"></label>
+            <label class="field"><span>자료 링크 (선택)</span><input id="fLink" type="text" value="${esc(post?.link || '')}" placeholder="구글 드라이브 공유 링크"></label>
+            <label class="field"><span>내용</span><textarea id="fBody" rows="7">${esc(post?.body || '')}</textarea></label>
+            <div class="field">
+              <span>첨부 파일 (이 브라우저에만 저장돼요)</span>
+              <label class="dropzone" id="dropzone">
+                <input type="file" id="fFile" multiple hidden>
+                <b>파일을 끌어다 놓거나 클릭해서 선택</b>
+              </label>
+              <div id="fileList" class="file-list"></div>
+            </div>
+            <div class="actions"><a class="btn btn-ghost" href="${back}">취소</a><button class="btn btn-primary" id="saveBtn">저장</button></div>
+          </div>`;
+      }
+
+      function bindEditor() {
+        $('fSubject').value = ed.sid;
+        $('fCategory').value = ed.cat;
+        const hint = () => { $('catHint').textContent = CAT[$('fCategory').value]?.desc || ''; };
+        $('fCategory').addEventListener('change', hint);
+        hint();
+        $('fFile').addEventListener('change', (e) => { addEdFiles(e.target.files); e.target.value = ''; });
+        const dz = $('dropzone');
+        ['dragenter', 'dragover'].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.add('over'); }));
+        ['dragleave', 'drop'].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.remove('over'); }));
+        dz.addEventListener('drop', (e) => addEdFiles(e.dataTransfer.files));
+        $('saveBtn').addEventListener('click', savePost);
+        renderEdFiles();
+      }
+
+      function renderEdFiles() {
+        const list = $('fileList');
+        const rows = ed.existing.filter((f) => !ed.removed.has(f.id))
+          .map((f) => ({ name: f.name, size: f.size, tag: '저장됨', rm: () => ed.removed.add(f.id) }));
+        ed.pending.forEach((f, i) => rows.push({ name: f.name, size: f.size, tag: '새 파일', rm: () => ed.pending.splice(i, 1) }));
+        list.innerHTML = rows.length ? '' : '<p class="muted">첨부된 파일이 없어요.</p>';
+        rows.forEach((r) => {
+          const row = document.createElement('div');
+          row.className = 'file-row';
+          row.innerHTML = `<div><b>${esc(r.name)}</b><small>${fmtSize(r.size)} · ${r.tag}</small></div><button type="button" class="btn btn-ghost btn-sm">삭제</button>`;
+          row.querySelector('button').addEventListener('click', () => { r.rm(); renderEdFiles(); });
+          list.appendChild(row);
+        });
+      }
+
+      function addEdFiles(files) {
+        ed.pending.push(...Array.from(files));
+        renderEdFiles();
+      }
+
+      async function savePost() {
+        const title = $('fTitle').value.trim();
+        if (!title) { toast('제목을 입력해 주세요'); return; }
+        const post = ed.post ? { ...ed.post } : { id: uid(), createdAt: Date.now(), done: false, fav: false };
+        Object.assign(post, {
+          subjectId: $('fSubject').value,
+          category: $('fCategory').value,
+          title,
+          link: normLink($('fLink').value),
+          body: $('fBody').value.trim()
+        });
+        for (const id of ed.removed) await dbDel('files', id);
+        for (const f of ed.pending) await dbPut('files', { id: uid(), postId: post.id, name: f.name, type: f.type, size: f.size, blob: f });
+        post.fileCount = ed.existing.length - ed.removed.size + ed.pending.length;
+        await dbPut('posts', post);
+        toast('저장했어요');
+        location.hash = `#/post/${post.id}`;
+      }
+
+      // ---------- 검색 / 404 ----------
+      function viewSearch(q) {
+        const term = q.trim().toLowerCase();
+        const list = posts.filter((p) => `${p.title} ${p.body} ${p.category} ${SUB[p.subjectId]?.name || ''}`.toLowerCase().includes(term));
+        return `
+          <div class="crumbs"><a href="#/">홈</a> / <span>검색</span></div>
+          <h1 class="page-title">“${esc(q)}” 검색 결과</h1>
+          <p class="lead">${list.length}개 게시물을 찾았어요.</p>
+          <div class="post-list">${list.length ? list.map((p) => postRow(p, true)).join('') : emptyBox('검색 결과가 없어요.', '#/', '홈으로')}</div>`;
+      }
+
+      function viewNotFound() {
+        return emptyBox('페이지를 찾을 수 없어요.', '#/', '홈으로');
+      }
+
+      // ---------- 렌더 ----------
+      async function render() {
+        const t = ++token;
+        revokeUrls();
+        await loadData();
+        const r = parseRoute();
+        let html;
+        switch (r.name) {
+          case 'home': html = viewHome(); break;
+          case 'session': html = viewSession(r.a); break;
+          case 'subject': html = viewSubject(r.a, r.b); break;
+          case 'cards': html = viewCards(r.a); break;
+          case 'post': html = await viewPost(r.a); break;
+          case 'new': html = await viewNew(r.a, null); break;
+          case 'edit': html = await viewNew(null, r.a); break;
+          case 'search': html = viewSearch(r.a); break;
+          default: html = viewNotFound();
+        }
+        if (t !== token) return;
+        app.innerHTML = html;
+        if ($('saveBtn')) bindEditor();
+        if ($('sSort')) bindSubject();
+        if ($('fcStage')) paintFc();
+        if ($('tmClock')) paintTimer();
+        if ($('heroQ')) {
+          $('heroQ').addEventListener('keydown', (e) => {
+            const v = e.target.value.trim();
+            if (e.key === 'Enter' && v) location.hash = `#/search/${enc(v)}`;
+          });
+        }
+      }
+
+      // ---------- 클릭 ----------
+      app.addEventListener('click', async (e) => {
+        const hit = (sel) => e.target.closest(sel);
+        let el;
+
+        if ((el = hit('[data-fav]'))) {
+          const p = posts.find((x) => x.id === el.dataset.fav);
+          if (p) { p.fav = !p.fav; await dbPut('posts', p); await render(); }
+        } else if ((el = hit('[data-done]'))) {
+          const p = posts.find((x) => x.id === el.dataset.done);
+          if (p) { p.done = !p.done; await dbPut('posts', p); await render(); }
+        } else if ((el = hit('[data-delete]'))) {
+          const p = posts.find((x) => x.id === el.dataset.delete);
+          if (!p || !confirm('이 게시물과 첨부 파일을 모두 삭제할까요?')) return;
+          await dbDeletePost(p.id);
+          toast('삭제했어요');
+          location.hash = `#/subject/${p.subjectId}`;
+        } else if (hit('[data-print]')) {
+          window.print();
+        } else if (hit('[data-dday]')) {
+          const v = prompt('시험 날짜를 YYYY-MM-DD 형식으로 입력하세요 (지우려면 비워 두세요)', localStorage.getItem('rad-dday') || '');
+          if (v === null) return;
+          const val = v.trim();
+          if (!val) localStorage.removeItem('rad-dday');
+          else if (/^\d{4}-\d{2}-\d{2}$/.test(val) && !isNaN(new Date(val))) localStorage.setItem('rad-dday', val);
+          else { toast('형식이 맞지 않아요. 예: 2027-01-16'); return; }
+          await render();
+        } else if ((el = hit('[data-tm]'))) {
+          const a = el.dataset.tm;
+          if (a === 'toggle') {
+            tm.run = !tm.run;
+            if (tm.run) tm.id = setInterval(tick, 1000); else clearInterval(tm.id);
+          } else if (a === 'reset') {
+            clearInterval(tm.id);
+            tm = { mode: 'focus', left: FOCUS, run: false, id: null };
+          } else switchMode();
+          paintTimer();
+        } else if ((el = hit('[data-fc]'))) {
+          const a = el.dataset.fc, n = fc.list.length;
+          if (a === 'flip') fc.flip = !fc.flip;
+          else {
+            if (a === 'next') fc.i = (fc.i + 1) % n;
+            if (a === 'prev') fc.i = (fc.i - 1 + n) % n;
+            if (a === 'shuffle') { fc.list.sort(() => Math.random() - 0.5); fc.i = 0; }
+            fc.flip = false;
+          }
+          paintFc();
+        } else if (hit('[data-card-add]')) {
+          const q = $('cq').value.trim(), a = $('ca').value.trim();
+          if (!q || !a) { toast('질문과 정답을 입력해 주세요'); return; }
+          await dbPut('cards', { id: uid(), subjectId: fc.id, q, a, image: $('cimg').files[0] || null, createdAt: Date.now() });
+          toast('카드를 추가했어요');
+          await render();
+        } else if ((el = hit('[data-card-del]'))) {
+          await dbDel('cards', el.dataset.cardDel);
+          toast('카드를 삭제했어요');
+          await render();
+        } else if ((el = hit('[data-post]'))) {
+          location.hash = `#/post/${el.dataset.post}`;
+        }
+      });
+
+      window.addEventListener('hashchange', () => { window.scrollTo({ top: 0 }); render(); });
+
+      // ---------- 백업 / 복원 ----------
+      const blobToData = (b) => new Promise((res) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.readAsDataURL(b);
+      });
+      const dataToBlob = async (d) => (await fetch(d)).blob();
+
+      async function exportAll() {
+        const files = [], cs = [];
+        for (const f of await dbAll('files')) files.push({ ...f, blob: await blobToData(f.blob) });
+        for (const c of await dbAll('cards')) cs.push({ ...c, image: c.image ? await blobToData(c.image) : null });
+        const data = { posts: await dbAll('posts'), files, cards: cs, memos: getMemos(), dday: localStorage.getItem('rad-dday') || '', study: jget('rad-study', {}) };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `강동림-백업-${todayKey()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        toast('백업 파일을 내려받았어요');
+      }
+
+      async function importAll(file) {
+        let data;
+        try { data = JSON.parse(await file.text()); } catch (e) { data = null; }
+        if (!data || !Array.isArray(data.posts)) { toast('올바른 백업 파일이 아니에요'); return; }
+        if (!confirm('현재 데이터를 지우고 백업 내용으로 바꿀까요?')) return;
+        const files = [], cs = [];
+        for (const f of data.files || []) files.push({ ...f, blob: await dataToBlob(f.blob) });
+        for (const c of data.cards || []) cs.push({ ...c, image: c.image ? await dataToBlob(c.image) : null });
+        const t = db.transaction(['posts', 'files', 'cards'], 'readwrite');
+        ['posts', 'files', 'cards'].forEach((n) => t.objectStore(n).clear());
+        data.posts.forEach((p) => t.objectStore('posts').put(p));
+        files.forEach((f) => t.objectStore('files').put(f));
+        cs.forEach((c) => t.objectStore('cards').put(c));
+        await done(t);
+        localStorage.setItem('rad-memos', JSON.stringify(data.memos || {}));
+        localStorage.setItem('rad-study', JSON.stringify(data.study || {}));
+        if (data.dday) localStorage.setItem('rad-dday', data.dday); else localStorage.removeItem('rad-dday');
+        toast('백업을 불러왔어요');
+        await render();
+      }
+
+      $('bkExport').addEventListener('click', exportAll);
+      $('bkImport').addEventListener('click', () => $('bkFile').click());
+      $('bkFile').addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (f) await importAll(f);
+      });
+
+      // ---------- QR ----------
+      $('qrBtn').addEventListener('click', () => {
+        const url = location.href.split('#')[0];
+        $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + enc(url);
+        $('qrUrl').textContent = url;
+        $('qr').classList.remove('hidden');
+      });
+      $('qr').addEventListener('click', () => $('qr').classList.add('hidden'));
+
+      // ---------- 글자 크기 ----------
+      let fs = Number(localStorage.getItem('rad-fs')) || 100;
+      const stepFs = (d) => {
+        fs = Math.min(140, Math.max(80, fs + d));
+        localStorage.setItem('rad-fs', String(fs));
+        document.documentElement.style.fontSize = fs + '%';
+      };
+      stepFs(0);
+      $('fsMinus').addEventListener('click', () => stepFs(-10));
+      $('fsPlus').addEventListener('click', () => stepFs(10));
+
+      // ---------- 테마 ----------
+      function applyTheme(mode) {
+        document.body.classList.toggle('dark', mode === 'dark');
+        $('themeBtn').textContent = mode === 'dark' ? '☀' : '☾';
+      }
+      applyTheme(localStorage.getItem('rad-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      $('themeBtn').addEventListener('click', () => {
+        const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+        localStorage.setItem('rad-theme', next);
+        applyTheme(next);
+      });
+
+      document.addEventListener('pointermove', (e) => {
+        $('glow').style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      });
+
+      // ---------- 시작 ----------
+      (async () => {
+        try {
+          db = await openDB();
+          await seedIfNeeded();
+          if (!location.hash) history.replaceState(null, '', '#/');
+          await render();
+        } catch (err) {
+          console.error(err);
+          showErr(err && err.message || err);
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
