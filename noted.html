@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>노트 필기 | 강동림 자료실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="kd.css">
+<style>
+#board{width:100%;aspect-ratio:3/4;border-radius:16px;background:#fff;touch-action:none;cursor:crosshair;display:block;margin-top:10px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tools button.on{background:#f5f5f7;color:#0b0b0f;border-color:#f5f5f7}
+.tools input[type=color]{width:42px;height:36px;padding:2px;border-radius:99px;margin:0}
+.tools input[type=range]{width:120px}
+.pg{font-weight:800;min-width:70px;text-align:center}
+</style>
+</head>
+<body>
+<h1>노트 <em>필기</em></h1>
+<p class="lead">과목별로 페이지를 나눠 필기해요. 자동 저장되고, 아이패드·태블릿은 펜으로 쓸 수 있어요.</p>
+
+<div class="box">
+  <div class="row">
+    <select id="sub" style="width:auto;margin:0"></select>
+    <button class="sm" id="addPg">+ 페이지</button>
+    <button class="sm bad" id="delPg">페이지 삭제</button>
+    <span class="pg" id="pgNo"></span>
+    <button class="sm" id="prev">◀</button>
+    <button class="sm" id="next">▶</button>
+  </div>
+  <div class="row tools" style="margin-top:14px">
+    <button class="sm on" data-tool="pen">✏️ 펜</button>
+    <button class="sm" data-tool="hi">🖍 형광펜</button>
+    <button class="sm" data-tool="eraser">🧽 지우개</button>
+    <input type="color" id="color" value="#111111">
+    <input type="range" id="size" min="1" max="30" value="4">
+    <button class="sm" id="undo">↶ 실행 취소</button>
+    <button class="sm" id="redo">↷ 다시 실행</button>
+    <button class="sm bad" id="clear">지우기</button>
+    <button class="sm pri" id="png">PNG 저장</button>
+  </div>
+  <canvas id="board" width="1200" height="1600"></canvas>
+  <p class="muted" id="st" style="margin-top:8px"></p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const SUBJ = ['의료관계법규','방사선물리','전기전자개론','의료영상정보','방사선계측','방사선장치(기기)','방사선생물','방사선관리','인체해부','인체생리','공중보건','방사선영상','투시조영','혈관조영','초음파','CT','MRI','핵의학','방사선치료','품질관리','기타'];
+const W = 1200, H = 1600, KEY = 'rad-noted';
+const cv = $('board'), ctx = cv.getContext('2d');
+ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+let notes = jget(KEY, {});
+let sub = SUBJ[0], idx = 0, tool = 'pen', drawing = false, last = null;
+let undoS = [], redoS = [], saveT = null;
+
+$('sub').innerHTML = SUBJ.map((s) => `<option>${s}</option>`).join('');
+
+function blank() { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+function pages() { return notes[sub] || (notes[sub] = [null]); }
+function showPage() {
+  const list = pages();
+  $('pgNo').textContent = `${idx + 1} / ${list.length}`;
+  undoS = []; redoS = [];
+  blank();
+  const src = list[idx];
+  if (src) {
+    const img = new Image();
+    img.onload = () => { blank(); ctx.drawImage(img, 0, 0, W, H); };
+    img.src = src;
+  }
+  $('st').textContent = `${sub} · 자동 저장돼요`;
+}
+function persist() {
+  try {
+    notes[sub][idx] = cv.toDataURL('image/png');
+    localStorage.setItem(KEY, JSON.stringify(notes));
+    $('st').textContent = `${sub} · 저장됨 ${new Date().toLocaleTimeString('ko-KR')}`;
+  } catch (e) {
+    $('st').textContent = '저장 공간이 가득 찼어요. PNG로 내려받아 두고 오래된 페이지를 지우세요.';
+  }
+}
+function queueSave() { clearTimeout(saveT); saveT = setTimeout(persist, 500); }
+const snap = () => ctx.getImageData(0, 0, W, H);
+function pushUndo() { undoS.push(snap()); if (undoS.length > 25) undoS.shift(); redoS = []; }
+
+function pos(e) {
+  const r = cv.getBoundingClientRect();
+  return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
+}
+function style(e) {
+  const size = +$('size').value;
+  const pen = e.pointerType === 'pen';
+  ctx.globalAlpha = 1;
+  if (tool === 'eraser') { ctx.strokeStyle = '#fff'; ctx.lineWidth = size * 4; }
+  else if (tool === 'hi') { ctx.strokeStyle = $('color').value; ctx.globalAlpha = 0.35; ctx.lineWidth = size * 5; }
+  else { ctx.strokeStyle = $('color').value; ctx.lineWidth = size * (pen && e.pressure ? 0.4 + e.pressure : 1); }
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  if (!pages()[idx] && !undoS.length) blank();
+  pushUndo(); drawing = true; last = pos(e);
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const p = pos(e);
+  style(e);
+  ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  last = p;
+});
+const end = () => { if (!drawing) return; drawing = false; ctx.globalAlpha = 1; queueSave(); };
+cv.addEventListener('pointerup', end);
+cv.addEventListener('pointercancel', end);
+
+function restore(img) { ctx.putImageData(img, 0, 0); queueSave(); }
+$('undo').onclick = () => { if (!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); };
+$('redo').onclick = () => { if (!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); };
+$('clear').onclick = () => { if (!confirm('이 페이지를 지울까요?')) return; pushUndo(); blank(); queueSave(); };
+
+document.querySelectorAll('[data-tool]').forEach((b) => b.onclick = () => {
+  tool = b.dataset.tool;
+  document.querySelectorAll('[data-tool]').forEach((x) => x.classList.toggle('on', x === b));
+});
+
+$('sub').onchange = (e) => { clearTimeout(saveT); persist(); sub = e.target.value; idx = 0; pages(); showPage(); };
+$('prev').onclick = () => { clearTimeout(saveT); persist(); if (idx > 0) { idx--; showPage(); } };
+$('next').onclick = () => { clearTimeout(saveT); persist(); if (idx < pages().length - 1) { idx++; showPage(); } };
+$('addPg').onclick = () => { clearTimeout(saveT); persist(); pages().push(null); idx = pages().length - 1; showPage(); };
+$('delPg').onclick = () => {
+  if (!confirm('이 페이지를 삭제할까요?')) return;
+  clearTimeout(saveT);
+  const list = pages(); list.splice(idx, 1);
+  if (!list.length) list.push(null);
+  idx = Math.min(idx, list.length - 1);
+  localStorage.setItem(KEY, JSON.stringify(notes));
+  showPage();
+};
+$('png').onclick = () => {
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = `${sub}-${idx + 1}쪽.png`;
+  a.click();
+};
+
+// 시작
+notes = jget(KEY, {});
+showPage();
+</script>
+<script src="kd.js"></script>
+</body>
+</html>
